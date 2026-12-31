@@ -43,7 +43,8 @@ public class SearchActivity extends AppCompatActivity implements NoteAdapter.Lis
 
     private EditText etSearch;
     private ImageButton btnClear;
-    private Chip chipTitle, chipContent, chipFolder, chipCat, chipTag, chipArchived;
+    private Chip chipTitle, chipContent, chipFolder, chipCat, chipTag, chipArchived, chipPinnedOnly, chipFavOnly, chipDateRange;
+    private int dateRangeMode = 0; // 0=Any, 1=Today, 2=7d, 3=30d
     private View historyContainer;
     private ChipGroup chipGroupHistory;
     private TextView tvResultCount, tvEmpty;
@@ -81,6 +82,9 @@ public class SearchActivity extends AppCompatActivity implements NoteAdapter.Lis
         chipCat = findViewById(R.id.chip_cat);
         chipTag = findViewById(R.id.chip_tag);
         chipArchived = findViewById(R.id.chip_archived);
+        chipPinnedOnly = findViewById(R.id.chip_pinned_only);
+        chipFavOnly = findViewById(R.id.chip_fav_only);
+        chipDateRange = findViewById(R.id.chip_date_range);
         historyContainer = findViewById(R.id.history_container);
         chipGroupHistory = findViewById(R.id.chip_group_history);
         tvResultCount = findViewById(R.id.tv_result_count);
@@ -110,6 +114,14 @@ public class SearchActivity extends AppCompatActivity implements NoteAdapter.Lis
         chipCat.setOnClickListener(filterClick);
         chipTag.setOnClickListener(filterClick);
         chipArchived.setOnClickListener(filterClick);
+        chipPinnedOnly.setOnClickListener(filterClick);
+        chipFavOnly.setOnClickListener(filterClick);
+        chipDateRange.setOnClickListener(v -> {
+            dateRangeMode = (dateRangeMode + 1) % 4;
+            String[] labels = {"Date: Any", "Date: Today", "Date: Last 7d", "Date: Last 30d"};
+            chipDateRange.setText(labels[dateRangeMode]);
+            performSearch();
+        });
 
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -166,18 +178,23 @@ public class SearchActivity extends AppCompatActivity implements NoteAdapter.Lis
         f.inFolder = chipFolder.isChecked();
         f.inCategory = chipCat.isChecked();
         f.inTags = chipTag.isChecked();
+        f.pinnedOnly = chipPinnedOnly.isChecked();
+        f.favoritesOnly = chipFavOnly.isChecked();
         f.includeArchived = chipArchived.isChecked();
+        long now = System.currentTimeMillis();
+        if (dateRangeMode == 1) f.dateFromMs = now - 24L * 3600_000L;
+        else if (dateRangeMode == 2) f.dateFromMs = now - 7L * 24L * 3600_000L;
+        else if (dateRangeMode == 3) f.dateFromMs = now - 30L * 24L * 3600_000L;
         f.sortOption = settings.getSortOption();
 
         List<Note> results = repo.searchNotes(f);
         adapter.setHighlightQuery(q);
         adapter.setItems(results);
 
+        tvResultCount.setVisibility(View.VISIBLE);
         if (q.isEmpty()) {
-            tvResultCount.setVisibility(View.VISIBLE);
             tvResultCount.setText("Showing " + results.size() + " notes");
         } else {
-            tvResultCount.setVisibility(View.VISIBLE);
             tvResultCount.setText(results.size() + (results.size() == 1 ? " match" : " matches") + " for \"" + q + "\"");
         }
         tvEmpty.setVisibility(results.isEmpty() ? View.VISIBLE : View.GONE);

@@ -2,6 +2,7 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <cache-path name="shared_exports" path="exports/" />
     <files-path name="voice_notes" path="voice_notes/" />
+    <files-path name="camera_photos" path="camera_photos/" />
     <files-path name="attachments" path="attachments/" />
     <files-path name="exports" path="exports/" />
 </paths>

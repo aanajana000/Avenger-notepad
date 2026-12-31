@@ -13,6 +13,7 @@ import com.cartooninc.avengersnotepad.model.Note;
 import com.cartooninc.avengersnotepad.model.NoteColorPalette;
 import com.cartooninc.avengersnotepad.model.NoteHistory;
 import com.cartooninc.avengersnotepad.model.NoteStats;
+import com.cartooninc.avengersnotepad.model.NoteTemplate;
 import com.cartooninc.avengersnotepad.model.Reminder;
 import com.cartooninc.avengersnotepad.model.SearchFilter;
 import com.cartooninc.avengersnotepad.model.SortOption;
@@ -21,11 +22,13 @@ import com.cartooninc.avengersnotepad.util.SecurityManager;
 import com.cartooninc.avengersnotepad.util.TextStatsUtil;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
+import java.util.Set;
 
 /**
- * Single data-access repository wrapping SQLiteOpenHelper with parameterized queries,
- * safe transactions, revision history, and AES-GCM encryption for locked notes.
+ * Single data-access repository wrapping SQLiteOpenHelper (v2) with parameterized queries,
+ * safe transactions, revision history, templates, calendar queries, bulk actions, and AES-GCM encryption.
  */
 public class NoteRepository {
     public static final int FILTER_ALL = 0;
@@ -36,6 +39,8 @@ public class NoteRepository {
     public static final int FILTER_CHECKLISTS = 5;
     public static final int FILTER_LOCKED = 6;
     public static final int FILTER_VOICE = 7;
+    public static final int FILTER_RECENT_OPENED = 8;
+    public static final int FILTER_JOURNAL = 9;
 
     private final Context appContext;
     private final DatabaseHelper dbHelper;
@@ -53,6 +58,8 @@ public class NoteRepository {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         long now = System.currentTimeMillis();
         if (note.getCreatedAt() <= 0) note.setCreatedAt(now);
+        if (note.getNoteDate() <= 0) note.setNoteDate(note.getCreatedAt());
+        if (note.getLastOpenedAt() <= 0) note.setLastOpenedAt(now);
         note.setUpdatedAt(now);
 
         String plain = note.getContent();
@@ -99,6 +106,9 @@ public class NoteRepository {
         cv.put("created_at", note.getCreatedAt());
         cv.put("updated_at", note.getUpdatedAt());
         cv.put("trashed_at", note.getTrashedAt());
+        cv.put("note_type", note.getNoteType());
+        cv.put("note_date", note.getNoteDate());
+        cv.put("last_opened_at", note.getLastOpenedAt());
 
         long id = note.getId();
         db.beginTransaction();
@@ -118,6 +128,39 @@ public class NoteRepository {
             db.endTransaction();
         }
         return id;
+    }
+
+    public long duplicateNote(long sourceId) {
+        Note src = getNoteById(sourceId, true);
+        if (src == null) return -1;
+        Note copy = new Note();
+        copy.setTitle((src.getTitle().isEmpty() ? "Untitled Note" : src.getTitle()) + " (Copy)");
+        copy.setContent(src.getContent());
+        copy.setContentHtml(src.getContentHtml());
+        copy.setFolderId(src.getFolderId());
+        copy.setCategoryId(src.getCategoryId());
+        copy.setColorKey(src.getColorKey());
+        copy.setChecklist(src.isChecklist());
+        copy.setNoteType(src.getNoteType());
+        copy.setNoteDate(System.currentTimeMillis());
+        long newId = saveNote(copy, false, "duplicate");
+        if (newId > 0) {
+            List<String> tagNames = new ArrayList<>();
+            for (Tag t : src.getTags()) tagNames.add(t.getName());
+            if (!tagNames.isEmpty()) setTagsForNote(newId, tagNames);
+            List<ChecklistItem> items = getChecklistForNote(sourceId);
+            for (ChecklistItem ci : items) {
+                saveChecklistItem(new ChecklistItem(newId, ci.getText(), ci.isChecked(), ci.getSortOrder()));
+            }
+        }
+        return newId;
+    }
+
+    public void markNoteOpened(long noteId) {
+        if (noteId <= 0) return;
+        ContentValues cv = new ContentValues();
+        cv.put("last_opened_at", System.currentTimeMillis());
+        dbHelper.getWritableDatabase().update(DatabaseHelper.T_NOTES, cv, "id = ?", new String[]{String.valueOf(noteId)});
     }
 
     public Note getNoteById(long id, boolean decryptIfLocked) {
@@ -160,6 +203,12 @@ public class NoteRepository {
             case FILTER_VOICE:
                 where.append("n.is_trashed = 0 AND (SELECT COUNT(*) FROM attachments a WHERE a.note_id = n.id AND a.type = 'audio') > 0");
                 break;
+            case FILTER_RECENT_OPENED:
+                where.append("n.is_trashed = 0 AND n.is_archived = 0");
+                break;
+            case FILTER_JOURNAL:
+                where.append("n.is_trashed = 0 AND n.note_type IN ('journal','diary','planner')");
+                break;
             default:
                 where.append("n.is_trashed = 0 AND n.is_archived = 0");
                 break;
@@ -174,14 +223,48 @@ public class NoteRepository {
             args.add(String.valueOf(categoryId));
         }
 
-        String order = (sort == null ? SortOption.UPDATED_DESC : sort).sqlOrderBy;
+        String order = filter == FILTER_RECENT_OPENED
+                ? "n.last_opened_at DESC, n.updated_at DESC"
+                : (sort == null ? SortOption.UPDATED_DESC : sort).sqlOrderBy;
         String sql = noteSelectBase() + where + " ORDER BY " + order;
         List<Note> list = new ArrayList<>();
         try (Cursor c = db.rawQuery(sql, args.toArray(new String[0]))) {
             while (c.moveToNext()) {
-                Note n = mapNote(c, false);
-                list.add(n);
+                list.add(mapNote(c, false));
             }
+        }
+        return list;
+    }
+
+    public List<Note> getRecentlyOpenedNotes(int limit) {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String sql = noteSelectBase()
+                + " WHERE n.is_trashed = 0 AND n.is_archived = 0 ORDER BY n.last_opened_at DESC, n.updated_at DESC LIMIT ?";
+        List<Note> list = new ArrayList<>();
+        try (Cursor c = db.rawQuery(sql, new String[]{String.valueOf(Math.max(1, limit))})) {
+            while (c.moveToNext()) list.add(mapNote(c, false));
+        }
+        return list;
+    }
+
+    public List<Note> getNotesForDate(int year, int monthZeroBased, int day) {
+        Calendar start = Calendar.getInstance();
+        start.set(year, monthZeroBased, day, 0, 0, 0);
+        start.set(Calendar.MILLISECOND, 0);
+        long startMs = start.getTimeInMillis();
+        Calendar end = (Calendar) start.clone();
+        end.add(Calendar.DAY_OF_MONTH, 1);
+        long endMs = end.getTimeInMillis();
+
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String sql = noteSelectBase()
+                + " WHERE n.is_trashed = 0 AND ((n.note_date >= ? AND n.note_date < ?) OR (n.created_at >= ? AND n.created_at < ?))"
+                + " ORDER BY n.updated_at DESC";
+        String s = String.valueOf(startMs);
+        String e = String.valueOf(endMs);
+        List<Note> list = new ArrayList<>();
+        try (Cursor c = db.rawQuery(sql, new String[]{s, e, s, e})) {
+            while (c.moveToNext()) list.add(mapNote(c, false));
         }
         return list;
     }
@@ -210,6 +293,19 @@ public class NoteRepository {
         if (filter.favoritesOnly) sql.append(" AND n.is_favorite = 1");
 
         List<String> args = new ArrayList<>();
+        if (filter.dateFromMs > 0) {
+            sql.append(" AND n.updated_at >= ?");
+            args.add(String.valueOf(filter.dateFromMs));
+        }
+        if (filter.dateToMs > 0) {
+            sql.append(" AND n.updated_at <= ?");
+            args.add(String.valueOf(filter.dateToMs));
+        }
+        if (filter.noteType != null && !filter.noteType.trim().isEmpty()) {
+            sql.append(" AND n.note_type = ?");
+            args.add(filter.noteType.trim());
+        }
+
         if (!q.isEmpty()) {
             String like = "%" + q + "%";
             List<String> clauses = new ArrayList<>();
@@ -236,6 +332,69 @@ public class NoteRepository {
             }
         }
         return results;
+    }
+
+    // ---- Bulk Operations ----
+
+    public void bulkUpdateFlag(Set<Long> noteIds, String column, int value) {
+        if (noteIds == null || noteIds.isEmpty()) return;
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        long now = System.currentTimeMillis();
+        db.beginTransaction();
+        try {
+            for (Long id : noteIds) {
+                ContentValues cv = new ContentValues();
+                cv.put(column, value);
+                cv.put("updated_at", now);
+                if ("is_trashed".equals(column)) {
+                    cv.put("trashed_at", value == 1 ? now : 0);
+                    if (value == 1) cv.put("is_pinned", 0);
+                }
+                db.update(DatabaseHelper.T_NOTES, cv, "id = ?", new String[]{String.valueOf(id)});
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public void bulkMoveToFolder(Set<Long> noteIds, Long folderId) {
+        if (noteIds == null || noteIds.isEmpty()) return;
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        long now = System.currentTimeMillis();
+        db.beginTransaction();
+        try {
+            for (Long id : noteIds) {
+                ContentValues cv = new ContentValues();
+                if (folderId != null && folderId > 0) cv.put("folder_id", folderId);
+                else cv.putNull("folder_id");
+                cv.put("updated_at", now);
+                db.update(DatabaseHelper.T_NOTES, cv, "id = ?", new String[]{String.valueOf(id)});
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public void bulkUpdateColor(Set<Long> noteIds, String colorKey) {
+        if (noteIds == null || noteIds.isEmpty()) return;
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        long now = System.currentTimeMillis();
+        String accent = NoteColorPalette.find(colorKey).accentHex;
+        db.beginTransaction();
+        try {
+            for (Long id : noteIds) {
+                ContentValues cv = new ContentValues();
+                cv.put("color_key", colorKey);
+                cv.put("accent_color", accent);
+                cv.put("updated_at", now);
+                db.update(DatabaseHelper.T_NOTES, cv, "id = ?", new String[]{String.valueOf(id)});
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
     }
 
     private String noteSelectBase() {
@@ -292,6 +451,13 @@ public class NoteRepository {
         n.setCreatedAt(c.getLong(c.getColumnIndexOrThrow("created_at")));
         n.setUpdatedAt(c.getLong(c.getColumnIndexOrThrow("updated_at")));
         n.setTrashedAt(c.getLong(c.getColumnIndexOrThrow("trashed_at")));
+        int typeIdx = c.getColumnIndex("note_type");
+        if (typeIdx >= 0 && !c.isNull(typeIdx)) n.setNoteType(c.getString(typeIdx));
+        int dateIdx = c.getColumnIndex("note_date");
+        if (dateIdx >= 0 && !c.isNull(dateIdx)) n.setNoteDate(c.getLong(dateIdx));
+        int openIdx = c.getColumnIndex("last_opened_at");
+        if (openIdx >= 0 && !c.isNull(openIdx)) n.setLastOpenedAt(c.getLong(openIdx));
+
         n.setChecklistTotal(c.getInt(c.getColumnIndexOrThrow("cl_total")));
         n.setChecklistDone(c.getInt(c.getColumnIndexOrThrow("cl_done")));
         n.setAttachmentCount(c.getInt(c.getColumnIndexOrThrow("att_count")));
@@ -302,6 +468,17 @@ public class NoteRepository {
             n.setNextReminderAt(c.getLong(remIdx));
         }
         return n;
+    }
+
+    public boolean hasPotentialDuplicate(String title, String content, long createdAt) {
+        String t = title == null ? "" : title.trim();
+        String cText = content == null ? "" : content.trim();
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        try (Cursor c = db.rawQuery(
+                "SELECT id FROM notes WHERE is_trashed = 0 AND LOWER(title) = LOWER(?) AND (created_at = ? OR content = ?) LIMIT 1",
+                new String[]{t, String.valueOf(createdAt), cText})) {
+            return c.moveToFirst();
+        }
     }
 
     public void updateNoteFlag(long id, String column, int value) {
@@ -334,29 +511,64 @@ public class NoteRepository {
         db.update(DatabaseHelper.T_NOTES, cv, "id = ?", new String[]{String.valueOf(noteId)});
     }
 
-    public void setNoteCategory(long noteId, Long categoryId) {
-        SQLiteDatabase db = dbHelper.getWritableDatabase();
-        ContentValues cv = new ContentValues();
-        if (categoryId != null && categoryId > 0) cv.put("category_id", categoryId);
-        else cv.putNull("category_id");
-        cv.put("updated_at", System.currentTimeMillis());
-        db.update(DatabaseHelper.T_NOTES, cv, "id = ?", new String[]{String.valueOf(noteId)});
-    }
-
     public void deleteNotePermanently(long id) {
-        SQLiteDatabase db = dbHelper.getWritableDatabase();
-        db.delete(DatabaseHelper.T_NOTES, "id = ?", new String[]{String.valueOf(id)});
+        dbHelper.getWritableDatabase().delete(DatabaseHelper.T_NOTES, "id = ?", new String[]{String.valueOf(id)});
     }
 
     public int emptyTrash() {
+        return dbHelper.getWritableDatabase().delete(DatabaseHelper.T_NOTES, "is_trashed = 1", null);
+    }
+
+    // ====================== TEMPLATES ======================
+
+    public long saveTemplate(NoteTemplate t) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
-        return db.delete(DatabaseHelper.T_NOTES, "is_trashed = 1", null);
+        ContentValues cv = new ContentValues();
+        cv.put("name", t.getName().trim());
+        cv.put("description", t.getDescription().trim());
+        cv.put("note_type", t.getNoteType());
+        cv.put("title_template", t.getTitleTemplate());
+        cv.put("body_template", t.getBodyTemplate());
+        cv.put("color_key", t.getColorKey());
+        cv.put("is_custom", t.isCustom() ? 1 : 0);
+        if (t.getId() <= 0) {
+            cv.put("created_at", System.currentTimeMillis());
+            long id = db.insert(DatabaseHelper.T_TEMPLATES, null, cv);
+            t.setId(id);
+            return id;
+        }
+        db.update(DatabaseHelper.T_TEMPLATES, cv, "id = ?", new String[]{String.valueOf(t.getId())});
+        return t.getId();
+    }
+
+    public List<NoteTemplate> getAllTemplates() {
+        List<NoteTemplate> list = new ArrayList<>();
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        try (Cursor c = db.rawQuery("SELECT * FROM templates ORDER BY is_custom DESC, LOWER(name) ASC", null)) {
+            while (c.moveToNext()) {
+                NoteTemplate t = new NoteTemplate();
+                t.setId(c.getLong(c.getColumnIndexOrThrow("id")));
+                t.setName(c.getString(c.getColumnIndexOrThrow("name")));
+                t.setDescription(c.getString(c.getColumnIndexOrThrow("description")));
+                t.setNoteType(c.getString(c.getColumnIndexOrThrow("note_type")));
+                t.setTitleTemplate(c.getString(c.getColumnIndexOrThrow("title_template")));
+                t.setBodyTemplate(c.getString(c.getColumnIndexOrThrow("body_template")));
+                t.setColorKey(c.getString(c.getColumnIndexOrThrow("color_key")));
+                t.setCustom(c.getInt(c.getColumnIndexOrThrow("is_custom")) == 1);
+                t.setCreatedAt(c.getLong(c.getColumnIndexOrThrow("created_at")));
+                list.add(t);
+            }
+        }
+        return list;
+    }
+
+    public void deleteCustomTemplate(long id) {
+        dbHelper.getWritableDatabase().delete(DatabaseHelper.T_TEMPLATES, "id = ? AND is_custom = 1", new String[]{String.valueOf(id)});
     }
 
     // ====================== HISTORY ======================
 
     private void insertHistoryInternal(SQLiteDatabase db, long noteId, String title, String html, String plain, String reason, long ts) {
-        // Avoid duplicate identical snapshot at top
         try (Cursor c = db.rawQuery("SELECT title, plain_content FROM note_history WHERE note_id = ? ORDER BY saved_at DESC LIMIT 1",
                 new String[]{String.valueOf(noteId)})) {
             if (c.moveToFirst()) {
@@ -372,7 +584,6 @@ public class NoteRepository {
         cv.put("reason", reason == null ? "autosave" : reason);
         db.insert(DatabaseHelper.T_NOTE_HISTORY, null, cv);
 
-        // Keep last 25 revisions per note
         db.execSQL("DELETE FROM note_history WHERE note_id = ? AND id NOT IN "
                 + "(SELECT id FROM note_history WHERE note_id = ? ORDER BY saved_at DESC LIMIT 25)",
                 new Object[]{noteId, noteId});
@@ -600,9 +811,7 @@ public class NoteRepository {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         try (Cursor c = db.rawQuery("SELECT * FROM checklist_items WHERE note_id = ? ORDER BY is_checked ASC, sort_order ASC, id ASC",
                 new String[]{String.valueOf(noteId)})) {
-            while (c.moveToNext()) {
-                list.add(mapChecklist(c, null));
-            }
+            while (c.moveToNext()) list.add(mapChecklist(c, null));
         }
         return list;
     }
@@ -615,9 +824,7 @@ public class NoteRepository {
                 + "WHERE n.is_trashed = 0 AND n.is_locked = 0 "
                 + "ORDER BY ci.is_checked ASC, ci.updated_at DESC";
         try (Cursor c = db.rawQuery(sql, null)) {
-            while (c.moveToNext()) {
-                list.add(mapChecklist(c, c.getString(c.getColumnIndexOrThrow("note_title"))));
-            }
+            while (c.moveToNext()) list.add(mapChecklist(c, c.getString(c.getColumnIndexOrThrow("note_title"))));
         }
         return list;
     }
@@ -781,7 +988,7 @@ public class NoteRepository {
         dbHelper.getWritableDatabase().delete(DatabaseHelper.T_REMINDERS, "id = ?", new String[]{String.valueOf(id)});
     }
 
-    // ====================== STATS ======================
+    // ====================== STATS & INTEGRITY ======================
 
     public NoteStats getStats() {
         NoteStats s = new NoteStats();
@@ -798,7 +1005,14 @@ public class NoteRepository {
         s.voiceNotes = queryInt(db, "SELECT COUNT(*) FROM attachments a JOIN notes n ON n.id=a.note_id WHERE n.is_trashed=0 AND a.type='audio'");
         s.attachments = queryInt(db, "SELECT COUNT(*) FROM attachments a JOIN notes n ON n.id=a.note_id WHERE n.is_trashed=0 AND a.type!='audio'");
         s.folders = queryInt(db, "SELECT COUNT(*) FROM folders");
+        s.tags = queryInt(db, "SELECT COUNT(*) FROM tags");
+        s.templates = queryInt(db, "SELECT COUNT(*) FROM templates");
+        s.journals = queryInt(db, "SELECT COUNT(*) FROM notes WHERE is_trashed=0 AND note_type IN ('journal','diary','planner')");
         return s;
+    }
+
+    public String checkDatabaseIntegrity() {
+        return dbHelper.runIntegrityCheck();
     }
 
     private int queryInt(SQLiteDatabase db, String sql) {

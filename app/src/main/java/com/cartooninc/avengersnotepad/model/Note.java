@@ -28,6 +28,9 @@ public class Note {
     private long createdAt;
     private long updatedAt;
     private long trashedAt;
+    private String noteType = NoteTemplate.TYPE_NOTE;
+    private long noteDate;
+    private long lastOpenedAt;
 
     private List<Tag> tags = new ArrayList<>();
     private int checklistTotal;
@@ -114,6 +117,15 @@ public class Note {
 
     public long getTrashedAt() { return trashedAt; }
     public void setTrashedAt(long trashedAt) { this.trashedAt = trashedAt; }
+
+    public String getNoteType() { return noteType == null || noteType.isEmpty() ? NoteTemplate.TYPE_NOTE : noteType; }
+    public void setNoteType(String noteType) { this.noteType = noteType; }
+
+    public long getNoteDate() { return noteDate; }
+    public void setNoteDate(long noteDate) { this.noteDate = noteDate; }
+
+    public long getLastOpenedAt() { return lastOpenedAt; }
+    public void setLastOpenedAt(long lastOpenedAt) { this.lastOpenedAt = lastOpenedAt; }
 
     public List<Tag> getTags() { return tags; }
     public void setTags(List<Tag> tags) { this.tags = tags == null ? new ArrayList<>() : tags; }

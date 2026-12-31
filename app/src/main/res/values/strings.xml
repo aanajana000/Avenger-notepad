@@ -102,4 +102,21 @@
     <!-- Disclaimer / About -->
     <string name="original_artwork_note">All app icons, themes, and graphics are original designs created for Avengers Notepad by Cartoon.inc 🇮🇳.</string>
     <string name="privacy_offline_note">100% offline-first. Your notes stay locally on your device. No account or internet connection required.</string>
+
+    <!-- v2.0.0 Website URLs (published via GitHub Pages on aanajana000/Avenger-notepad) -->
+    <string name="url_website_home">https://aanajana000.github.io/Avenger-notepad/</string>
+    <string name="url_website_about">https://aanajana000.github.io/Avenger-notepad/about.html</string>
+    <string name="url_website_privacy">https://aanajana000.github.io/Avenger-notepad/privacy-policy.html</string>
+    <string name="url_website_terms">https://aanajana000.github.io/Avenger-notepad/terms-and-conditions.html</string>
+    <string name="url_website_contact">https://aanajana000.github.io/Avenger-notepad/contact.html</string>
+
+    <!-- v2.0.0 Labels -->
+    <string name="nav_templates">Templates</string>
+    <string name="nav_calendar">Calendar Notes</string>
+    <string name="nav_recent_opened">Recently Opened</string>
+    <string name="nav_journal">Journal &amp; Diary</string>
+    <string name="nav_privacy_policy">Privacy Policy</string>
+    <string name="nav_terms">Terms &amp; Conditions</string>
+    <string name="action_duplicate">Duplicate Note</string>
+    <string name="action_camera">Camera Photo</string>
 </resources>

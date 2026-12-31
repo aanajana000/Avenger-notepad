@@ -9,7 +9,7 @@ import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
 import androidx.core.content.FileProvider;
 
-import com.cartooninc.avengersnotepad.BuildConfig;
+import com.cartooninc.avengersnotepad.data.DatabaseHelper;
 import com.cartooninc.avengersnotepad.data.NoteRepository;
 import com.cartooninc.avengersnotepad.model.Category;
 import com.cartooninc.avengersnotepad.model.ChecklistItem;
@@ -21,6 +21,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -30,14 +31,28 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Handles genuine TXT, Markdown, PDF (via PdfDocument), and validated JSON Backup/Restore.
+ * Handles genuine TXT, Markdown, PDF (via PdfDocument), full SQLite DB copy,
+ * selective multi-note export, and validated JSON Backup/Restore with duplicate detection.
  */
 public final class ExportImportManager {
     private ExportImportManager() {}
 
+    public static class RestoreResult {
+        public final int imported;
+        public final int skippedDuplicates;
+        public final int failed;
+
+        public RestoreResult(int imported, int skippedDuplicates, int failed) {
+            this.imported = imported;
+            this.skippedDuplicates = skippedDuplicates;
+            this.failed = failed;
+        }
+    }
+
     public static String noteToPlainText(Note note, List<ChecklistItem> items) {
         StringBuilder sb = new StringBuilder();
         sb.append(note.getDisplayTitle()).append("\n");
+        sb.append("Type: ").append(note.getNoteType()).append("\n");
         sb.append("Created: ").append(DateUtils.formatFull(note.getCreatedAt())).append("\n");
         sb.append("Updated: ").append(DateUtils.formatFull(note.getUpdatedAt())).append("\n");
         if (!note.getFolderName().isEmpty()) sb.append("Folder: ").append(note.getFolderName()).append("\n");
@@ -50,18 +65,17 @@ public final class ExportImportManager {
                 sb.append(item.isChecked() ? "[x] " : "[ ] ").append(item.getText()).append("\n");
             }
         }
-        sb.append("\n— Exported from Avengers Notepad by Cartoon.inc 🇮🇳\n");
+        sb.append("\n— Exported from Avengers Notepad 2.0 by Cartoon.inc 🇮🇳\n");
         return sb.toString();
     }
 
     public static String noteToMarkdown(Note note, List<ChecklistItem> items) {
         StringBuilder sb = new StringBuilder();
         sb.append("# ").append(note.getDisplayTitle()).append("\n\n");
-        if (!note.getCategoryName().isEmpty() || !note.getFolderName().isEmpty()) {
-            sb.append("> **Category:** ").append(note.getCategoryName().isEmpty() ? "—" : note.getCategoryName())
-                    .append(" | **Folder:** ").append(note.getFolderName().isEmpty() ? "—" : note.getFolderName())
-                    .append("\n> **Updated:** ").append(DateUtils.formatFull(note.getUpdatedAt())).append("\n\n");
-        }
+        sb.append("> **Type:** ").append(note.getNoteType())
+                .append(" | **Category:** ").append(note.getCategoryName().isEmpty() ? "—" : note.getCategoryName())
+                .append(" | **Folder:** ").append(note.getFolderName().isEmpty() ? "—" : note.getFolderName())
+                .append("\n> **Updated:** ").append(DateUtils.formatFull(note.getUpdatedAt())).append("\n\n");
         sb.append(note.getContent()).append("\n");
         if (items != null && !items.isEmpty()) {
             sb.append("\n## Checklist\n\n");
@@ -78,6 +92,38 @@ public final class ExportImportManager {
             sb.append("\n");
         }
         return sb.toString();
+    }
+
+    public static File exportMultipleNotesToTxt(Context ctx, List<Note> notes, NoteRepository repo) throws Exception {
+        File dir = new File(ctx.getCacheDir(), "exports");
+        if (!dir.exists()) dir.mkdirs();
+        File out = new File(dir, "AvengersNotepad_Export_" + DateUtils.formatFileStamp() + ".txt");
+        StringBuilder sb = new StringBuilder();
+        sb.append("AVENGERS NOTEPAD 2.0 — SELECTIVE EXPORT (").append(notes.size()).append(" notes)\n");
+        sb.append("====================================================\n\n");
+        for (Note n : notes) {
+            Note full = repo.getNoteById(n.getId(), true);
+            if (full == null) continue;
+            sb.append(noteToPlainText(full, repo.getChecklistForNote(full.getId())));
+            sb.append("\n====================================================\n\n");
+        }
+        writeString(out, sb.toString());
+        return out;
+    }
+
+    public static void exportSqliteDatabaseToUri(Context ctx, Uri destination) throws Exception {
+        File dbFile = ctx.getDatabasePath(DatabaseHelper.DB_NAME);
+        if (!dbFile.exists()) throw new IllegalStateException("Database file not found.");
+        try (FileInputStream fis = new FileInputStream(dbFile);
+             OutputStream os = ctx.getContentResolver().openOutputStream(destination, "wt")) {
+            if (os == null) throw new IllegalStateException("Cannot open backup destination.");
+            byte[] buf = new byte[8192];
+            int len;
+            while ((len = fis.read(buf)) != -1) {
+                os.write(buf, 0, len);
+            }
+            os.flush();
+        }
     }
 
     public static File exportNoteToCacheFile(Context ctx, Note note, List<ChecklistItem> items, String format) throws Exception {
@@ -103,7 +149,7 @@ public final class ExportImportManager {
 
     public static void writePdf(Note note, List<ChecklistItem> items, OutputStream os) throws Exception {
         PdfDocument doc = new PdfDocument();
-        int pageWidth = 595; // A4 pt
+        int pageWidth = 595;
         int pageHeight = 842;
         int margin = 40;
         int contentWidth = pageWidth - margin * 2;
@@ -145,7 +191,7 @@ public final class ExportImportManager {
             if (pageNum == 1) {
                 canvas.drawText(note.getDisplayTitle(), margin, y, titlePaint);
                 y += 18;
-                String meta = "Avengers Notepad • Cartoon.inc • Updated " + DateUtils.formatFull(note.getUpdatedAt());
+                String meta = "Avengers Notepad 2.0 • Cartoon.inc • Updated " + DateUtils.formatFull(note.getUpdatedAt());
                 canvas.drawText(meta, margin, y, metaPaint);
                 y += 12;
                 Paint rule = new Paint();
@@ -193,7 +239,8 @@ public final class ExportImportManager {
         JSONObject root = new JSONObject();
         root.put("app", "Avengers Notepad");
         root.put("developer", "Cartoon.inc");
-        root.put("schemaVersion", 1);
+        root.put("appVersion", "2.0.0");
+        root.put("schemaVersion", 2);
         root.put("exportedAt", System.currentTimeMillis());
 
         JSONArray foldersArr = new JSONArray();
@@ -228,6 +275,8 @@ public final class ExportImportManager {
             obj.put("folderName", n.getFolderName());
             obj.put("categoryName", n.getCategoryName());
             obj.put("colorKey", n.getColorKey());
+            obj.put("noteType", n.getNoteType());
+            obj.put("noteDate", n.getNoteDate());
             obj.put("isPinned", n.isPinned());
             obj.put("isFavorite", n.isFavorite());
             obj.put("isArchived", n.isArchived());
@@ -255,7 +304,7 @@ public final class ExportImportManager {
         return root.toString(2);
     }
 
-    public static int restoreFromBackupJson(NoteRepository repo, String rawJson) throws Exception {
+    public static RestoreResult restoreFromBackupJson(NoteRepository repo, String rawJson, boolean skipDuplicates) throws Exception {
         if (!ValidationUtil.isValidBackupJson(rawJson)) {
             throw new IllegalArgumentException("Invalid Avengers Notepad backup JSON format.");
         }
@@ -297,48 +346,66 @@ public final class ExportImportManager {
             }
         }
 
-        int restoredCount = 0;
+        int restored = 0;
+        int skipped = 0;
+        int failed = 0;
         JSONArray notes = root.getJSONArray("notes");
         for (int i = 0; i < notes.length(); i++) {
-            JSONObject no = notes.getJSONObject(i);
-            Note n = new Note();
-            n.setTitle(no.optString("title", ""));
-            n.setContent(no.optString("content", ""));
-            n.setContentHtml(no.optString("contentHtml", ""));
-            String fn = no.optString("folderName", "").trim().toLowerCase();
-            if (!fn.isEmpty() && folderMap.containsKey(fn)) n.setFolderId(folderMap.get(fn));
-            String cn = no.optString("categoryName", "").trim().toLowerCase();
-            if (!cn.isEmpty() && catMap.containsKey(cn)) n.setCategoryId(catMap.get(cn));
-            n.setColorKey(no.optString("colorKey", "default"));
-            n.setPinned(no.optBoolean("isPinned", false));
-            n.setFavorite(no.optBoolean("isFavorite", false));
-            n.setArchived(no.optBoolean("isArchived", false));
-            n.setTrashed(no.optBoolean("isTrashed", false));
-            n.setChecklist(no.optBoolean("isChecklist", false));
-            long createdAt = no.optLong("createdAt", System.currentTimeMillis());
-            n.setCreatedAt(createdAt);
+            try {
+                JSONObject no = notes.getJSONObject(i);
+                String title = no.optString("title", "");
+                String content = no.optString("content", "");
+                long createdAt = no.optLong("createdAt", System.currentTimeMillis());
 
-            long noteId = repo.saveNote(n, false, "restore");
-            if (noteId > 0) {
-                JSONArray tags = no.optJSONArray("tags");
-                if (tags != null && tags.length() > 0) {
-                    List<String> tagNames = new ArrayList<>();
-                    for (int t = 0; t < tags.length(); t++) tagNames.add(tags.optString(t));
-                    repo.setTagsForNote(noteId, tagNames);
+                if (skipDuplicates && repo.hasPotentialDuplicate(title, content, createdAt)) {
+                    skipped++;
+                    continue;
                 }
-                JSONArray cl = no.optJSONArray("checklist");
-                if (cl != null) {
-                    for (int j = 0; j < cl.length(); j++) {
-                        JSONObject item = cl.getJSONObject(j);
-                        ChecklistItem ci = new ChecklistItem(noteId, item.optString("text", ""),
-                                item.optBoolean("checked", false), item.optInt("sortOrder", j));
-                        repo.saveChecklistItem(ci);
+
+                Note n = new Note();
+                n.setTitle(title);
+                n.setContent(content);
+                n.setContentHtml(no.optString("contentHtml", ""));
+                String fn = no.optString("folderName", "").trim().toLowerCase();
+                if (!fn.isEmpty() && folderMap.containsKey(fn)) n.setFolderId(folderMap.get(fn));
+                String cn = no.optString("categoryName", "").trim().toLowerCase();
+                if (!cn.isEmpty() && catMap.containsKey(cn)) n.setCategoryId(catMap.get(cn));
+                n.setColorKey(no.optString("colorKey", "default"));
+                n.setNoteType(no.optString("noteType", "note"));
+                n.setNoteDate(no.optLong("noteDate", createdAt));
+                n.setPinned(no.optBoolean("isPinned", false));
+                n.setFavorite(no.optBoolean("isFavorite", false));
+                n.setArchived(no.optBoolean("isArchived", false));
+                n.setTrashed(no.optBoolean("isTrashed", false));
+                n.setChecklist(no.optBoolean("isChecklist", false));
+                n.setCreatedAt(createdAt);
+
+                long noteId = repo.saveNote(n, false, "restore");
+                if (noteId > 0) {
+                    JSONArray tags = no.optJSONArray("tags");
+                    if (tags != null && tags.length() > 0) {
+                        List<String> tagNames = new ArrayList<>();
+                        for (int t = 0; t < tags.length(); t++) tagNames.add(tags.optString(t));
+                        repo.setTagsForNote(noteId, tagNames);
                     }
+                    JSONArray cl = no.optJSONArray("checklist");
+                    if (cl != null) {
+                        for (int j = 0; j < cl.length(); j++) {
+                            JSONObject item = cl.getJSONObject(j);
+                            ChecklistItem ci = new ChecklistItem(noteId, item.optString("text", ""),
+                                    item.optBoolean("checked", false), item.optInt("sortOrder", j));
+                            repo.saveChecklistItem(ci);
+                        }
+                    }
+                    restored++;
+                } else {
+                    failed++;
                 }
-                restoredCount++;
+            } catch (Exception e) {
+                failed++;
             }
         }
-        return restoredCount;
+        return new RestoreResult(restored, skipped, failed);
     }
 
     public static void shareText(Context ctx, String title, String body) {

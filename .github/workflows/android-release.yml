@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release tag name (e.g. v1.0.0)'
+        description: 'Release tag name (e.g. v2.0.0)'
         required: false
-        default: ''
+        default: 'v2.0.0'
 
 permissions:
   contents: write
@@ -34,12 +34,12 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Decode Release Keystore from GitHub Secrets
+      - name: Decode Existing Release Keystore from GitHub Secrets
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::Missing KEYSTORE_BASE64 secret! Configure KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD in repository Secrets."
+            echo "::error::Missing KEYSTORE_BASE64 secret! Configure KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD using the ORIGINAL signing keystore."
             exit 1
           fi
           echo "$KEYSTORE_BASE64" | base64 --decode > "${{ runner.temp }}/release.jks"
@@ -55,56 +55,56 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew assembleRelease --no-daemon
 
-      - name: Verify APK, Signature & Manifest
-        run: |
-          APK_PATH="app/build/outputs/apk/release/app-release.apk"
-          if [ ! -f "$APK_PATH" ]; then
-            echo "::error::Release APK not found at $APK_PATH"
-            exit 1
-          fi
-
-          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          echo "Using build-tools: $BUILD_TOOLS"
-
-          "$BUILD_TOOLS/apksigner" verify --verbose "$APK_PATH"
-          "$BUILD_TOOLS/aapt2" dump badging "$APK_PATH" | head -n 20
-
-          mkdir -p src
-          cp "$APK_PATH" src/Avengers-Notepad-release.apk
-          ls -lh src/Avengers-Notepad-release.apk
-
-      - name: Determine Release Tag
-        id: meta
+      - name: Verify APK, Signature, Package ID & Version
+        id: verify
         run: |
           if [ -n "${{ github.event.inputs.tag_name }}" ]; then
             TAG="${{ github.event.inputs.tag_name }}"
           elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then
             TAG="${GITHUB_REF#refs/tags/}"
           else
-            TAG="v1.0.0"
+            TAG="v2.0.0"
           fi
-          SIZE=$(du -h src/Avengers-Notepad-release.apk | cut -f1)
+          APK_PATH="app/build/outputs/apk/release/app-release.apk"
+          OUT_NAME="Avengers-Notepad-${TAG}-release.apk"
+          if [ ! -f "$APK_PATH" ]; then
+            echo "::error::Release APK not found at $APK_PATH"
+            exit 1
+          fi
+
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK_PATH"
+          "$BUILD_TOOLS/aapt2" dump badging "$APK_PATH" | head -n 20
+
+          mkdir -p src
+          cp "$APK_PATH" "src/${OUT_NAME}"
+          SIZE=$(du -h "src/${OUT_NAME}" | cut -f1)
+          SHA=$(sha256sum "src/${OUT_NAME}" | cut -d' ' -f1)
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "apk_name=$OUT_NAME" >> "$GITHUB_OUTPUT"
           echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
 
       - name: Create or Update GitHub Release & Upload Asset
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.meta.outputs.tag }}
-          name: "Avengers Notepad ${{ steps.meta.outputs.tag }}"
+          tag_name: ${{ steps.verify.outputs.tag }}
+          name: "Avengers Notepad ${{ steps.verify.outputs.tag }}"
           body: |
-            ## Avengers Notepad ${{ steps.meta.outputs.tag }}
+            ## Avengers Notepad ${{ steps.verify.outputs.tag }}
             **Developed by Cartoon.inc 🇮🇳**
 
             - **Package ID:** `com.cartooninc.avengersnotepad`
-            - **APK Asset:** `Avengers-Notepad-release.apk`
-            - **APK Size:** ${{ steps.meta.outputs.size }}
-            - **Signed:** Verified with `apksigner` (V1/V2/V3)
-            - **Offline-first:** No internet permission required
+            - **APK Asset:** `${{ steps.verify.outputs.apk_name }}`
+            - **APK Size:** ${{ steps.verify.outputs.size }}
+            - **SHA-256:** `${{ steps.verify.outputs.sha256 }}`
+            - **Signed:** Verified with `apksigner` (APK Signature Scheme v2 & v3, original signing key preserved)
+            - **Offline-first:** Zero `INTERNET` permission required
+            - **Website:** https://aanajana000.github.io/Avenger-notepad/
 
             See `src/INSTALL-APK.txt` for installation instructions.
           files: |
-            src/Avengers-Notepad-release.apk
+            src/${{ steps.verify.outputs.apk_name }}
             src/INSTALL-APK.txt
           draft: false
           prerelease: false

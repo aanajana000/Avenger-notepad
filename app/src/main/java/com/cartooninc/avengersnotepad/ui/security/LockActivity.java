@@ -28,6 +28,7 @@ import java.util.concurrent.Executor;
 public class LockActivity extends AppCompatActivity {
     public static final String EXTRA_MODE = "extra_mode";
     public static final String MODE_UNLOCK_APP = "unlock_app";
+    public static final String MODE_UNLOCK_RETURN = "unlock_return";
     public static final String MODE_VERIFY_NOTE = "verify_note";
     public static final String MODE_SETUP_PIN = "setup_pin";
     public static final String MODE_CHANGE_PIN = "change_pin";
@@ -83,7 +84,7 @@ public class LockActivity extends AppCompatActivity {
         configureModeUi();
         renderDots();
 
-        if ((MODE_UNLOCK_APP.equals(mode) || MODE_VERIFY_NOTE.equals(mode))
+        if ((MODE_UNLOCK_APP.equals(mode) || MODE_UNLOCK_RETURN.equals(mode) || MODE_VERIFY_NOTE.equals(mode))
                 && security.isBiometricEnabled() && security.canUseBiometric(this)) {
             launchBiometric();
         }
@@ -104,7 +105,7 @@ public class LockActivity extends AppCompatActivity {
             btnBio.setVisibility(View.INVISIBLE);
             btnForgot.setVisibility(View.VISIBLE);
         } else {
-            tvTitle.setText(MODE_UNLOCK_APP.equals(mode) ? "Unlock Avengers Notepad" : "Unlock Private Note");
+            tvTitle.setText((MODE_UNLOCK_APP.equals(mode) || MODE_UNLOCK_RETURN.equals(mode)) ? "Unlock Avengers Notepad" : "Unlock Private Note");
             tvSubtitle.setText("Enter your 4–6 digit PIN");
             btnBio.setVisibility(security.isBiometricEnabled() && security.canUseBiometric(this)
                     ? View.VISIBLE : View.INVISIBLE);
@@ -119,7 +120,7 @@ public class LockActivity extends AppCompatActivity {
         renderDots();
 
         // Auto-submit on exact 4-6 digits if unlocking & matches
-        if ((MODE_UNLOCK_APP.equals(mode) || MODE_VERIFY_NOTE.equals(mode))
+        if ((MODE_UNLOCK_APP.equals(mode) || MODE_UNLOCK_RETURN.equals(mode) || MODE_VERIFY_NOTE.equals(mode))
                 && entered.length() >= 4 && security.verifyPin(entered.toString())) {
             onUnlockSuccess();
         }

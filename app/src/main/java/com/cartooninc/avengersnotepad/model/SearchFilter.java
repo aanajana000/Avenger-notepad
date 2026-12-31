@@ -10,5 +10,8 @@ public class SearchFilter {
     public boolean pinnedOnly = false;
     public boolean favoritesOnly = false;
     public boolean includeArchived = false;
+    public long dateFromMs = 0L;
+    public long dateToMs = 0L;
+    public String noteType = "";
     public SortOption sortOption = SortOption.UPDATED_DESC;
 }

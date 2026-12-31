@@ -154,4 +154,20 @@ public class AvengersNotepadUnitTest {
         assertEquals(SortOption.ALPHA_ASC, SortOption.fromKey("alpha_asc"));
         assertEquals(SortOption.UPDATED_DESC, SortOption.fromKey("unknown_key"));
     }
+
+    @Test
+    public void testBackupJsonSchemaV2AndTemplateDefaults() {
+        String validV2 = "{\"app\":\"Avengers Notepad\",\"appVersion\":\"2.0.0\",\"schemaVersion\":2,\"notes\":[{\"title\":\"Journal\",\"content\":\"Today was great\",\"noteType\":\"journal\"}]}";
+        assertTrue(ValidationUtil.isValidBackupJson(validV2));
+        com.cartooninc.avengersnotepad.model.NoteTemplate tpl =
+                new com.cartooninc.avengersnotepad.model.NoteTemplate("Daily Journal", "Reflect", "journal", "Daily Journal", "Body", "sky", false);
+        assertEquals("Daily Journal", tpl.getName());
+        assertEquals("journal", tpl.getNoteType());
+        assertFalse(tpl.isCustom());
+        com.cartooninc.avengersnotepad.util.ExportImportManager.RestoreResult rr =
+                new com.cartooninc.avengersnotepad.util.ExportImportManager.RestoreResult(3, 1, 0);
+        assertEquals(3, rr.imported);
+        assertEquals(1, rr.skippedDuplicates);
+        assertEquals(0, rr.failed);
+    }
 }

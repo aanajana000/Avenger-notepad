@@ -4,6 +4,7 @@
 
     <!-- Local offline-first notepad: intentionally NO INTERNET permission -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -12,6 +13,9 @@
 
     <uses-feature
         android:name="android.hardware.microphone"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera"
         android:required="false" />
     <uses-feature
         android:name="android.hardware.fingerprint"
@@ -97,6 +101,18 @@
 
         <activity
             android:name=".ui.voice.VoiceNotesActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.main.MainActivity"
+            android:theme="@style/Theme.AvengersNotepad.NoActionBar" />
+
+        <activity
+            android:name=".ui.templates.TemplatesActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.main.MainActivity"
+            android:theme="@style/Theme.AvengersNotepad.NoActionBar" />
+
+        <activity
+            android:name=".ui.calendar.CalendarNotesActivity"
             android:exported="false"
             android:parentActivityName=".ui.main.MainActivity"
             android:theme="@style/Theme.AvengersNotepad.NoActionBar" />

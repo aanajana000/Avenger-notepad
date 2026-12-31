@@ -36,6 +36,7 @@ public class SecurityManager {
     private static final String KEY_RECOVERY_QUESTION = "recovery_question";
     private static final String KEY_RECOVERY_HASH = "recovery_hash";
     private static final String KEY_RECOVERY_SALT = "recovery_salt";
+    private static final String KEY_LOCK_TIMEOUT_SEC = "lock_timeout_sec";
 
     private static final String KEYSTORE_PROVIDER = "AndroidKeyStore";
     private static final String NOTE_KEY_ALIAS = "avengers_notepad_note_aes_key";
@@ -45,10 +46,35 @@ public class SecurityManager {
     private static final int GCM_TAG_LENGTH_BITS = 128;
 
     private static boolean sessionUnlocked = false;
+    private static long lastBackgroundAtMs = 0L;
     private final SharedPreferences prefs;
 
     public SecurityManager(@NonNull Context context) {
         this.prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    public int getLockTimeoutSeconds() {
+        return prefs.getInt(KEY_LOCK_TIMEOUT_SEC, 60);
+    }
+
+    public void setLockTimeoutSeconds(int seconds) {
+        prefs.edit().putInt(KEY_LOCK_TIMEOUT_SEC, Math.max(0, seconds)).apply();
+    }
+
+    public static void markAppBackgrounded() {
+        lastBackgroundAtMs = System.currentTimeMillis();
+    }
+
+    public boolean shouldRequireRelock() {
+        if (!isAppLockEnabled()) return false;
+        if (!sessionUnlocked) return true;
+        if (lastBackgroundAtMs <= 0L) return false;
+        long elapsedMs = System.currentTimeMillis() - lastBackgroundAtMs;
+        return elapsedMs >= (getLockTimeoutSeconds() * 1000L);
+    }
+
+    public static void clearBackgroundTimer() {
+        lastBackgroundAtMs = 0L;
     }
 
     public boolean hasPin() {

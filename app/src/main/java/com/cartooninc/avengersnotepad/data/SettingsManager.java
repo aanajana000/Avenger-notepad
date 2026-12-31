@@ -34,6 +34,12 @@ public class SettingsManager {
     public static final String KEY_LARGE_TOUCH = "large_touch_targets";
     public static final String KEY_ONBOARDING_DONE = "onboarding_done";
     public static final String KEY_SEARCH_HISTORY = "search_history_json";
+    public static final String KEY_USER_NAME = "user_display_name";
+    public static final String KEY_ACCENT_COLOR = "accent_color_key";
+    public static final String KEY_SHOW_GREETING = "dash_show_greeting";
+    public static final String KEY_SHOW_STATS = "dash_show_stats";
+    public static final String KEY_SHOW_QUICK_ACTIONS = "dash_show_quick_actions";
+    public static final String KEY_SHOW_RECENT = "dash_show_recent";
 
     public static final String VIEW_LIST = "list";
     public static final String VIEW_GRID = "grid";
@@ -123,6 +129,24 @@ public class SettingsManager {
 
     public boolean isOnboardingDone() { return getBoolean(KEY_ONBOARDING_DONE, false); }
     public void setOnboardingDone(boolean done) { putBoolean(KEY_ONBOARDING_DONE, done); }
+
+    public String getUserDisplayName() { return getString(KEY_USER_NAME, ""); }
+    public void setUserDisplayName(String name) { putString(KEY_USER_NAME, name == null ? "" : name.trim()); }
+
+    public String getAccentColorKey() { return getString(KEY_ACCENT_COLOR, "blue"); }
+    public void setAccentColorKey(String key) { putString(KEY_ACCENT_COLOR, key); }
+
+    public boolean isShowGreeting() { return getBoolean(KEY_SHOW_GREETING, true); }
+    public void setShowGreeting(boolean v) { putBoolean(KEY_SHOW_GREETING, v); }
+
+    public boolean isShowStats() { return getBoolean(KEY_SHOW_STATS, true); }
+    public void setShowStats(boolean v) { putBoolean(KEY_SHOW_STATS, v); }
+
+    public boolean isShowQuickActions() { return getBoolean(KEY_SHOW_QUICK_ACTIONS, true); }
+    public void setShowQuickActions(boolean v) { putBoolean(KEY_SHOW_QUICK_ACTIONS, v); }
+
+    public boolean isShowRecent() { return getBoolean(KEY_SHOW_RECENT, true); }
+    public void setShowRecent(boolean v) { putBoolean(KEY_SHOW_RECENT, v); }
 
     public List<String> getSearchHistory() {
         List<String> list = new ArrayList<>();

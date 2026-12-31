@@ -80,10 +80,19 @@ public class NoteEditorActivity extends AppCompatActivity {
     public static final String EXTRA_CATEGORY_ID = "extra_category_id";
     public static final String EXTRA_START_CHECKLIST = "extra_start_checklist";
     public static final String EXTRA_START_VOICE = "extra_start_voice";
+    public static final String EXTRA_START_CAMERA = "extra_start_camera";
+    public static final String EXTRA_NOTE_DATE = "extra_note_date";
+    public static final String EXTRA_TEMPLATE_TITLE = "extra_template_title";
+    public static final String EXTRA_TEMPLATE_BODY = "extra_template_body";
+    public static final String EXTRA_TEMPLATE_TYPE = "extra_template_type";
+    public static final String EXTRA_TEMPLATE_COLOR = "extra_template_color";
 
     private static final String STATE_NOTE_ID = "state_note_id";
     private static final String STATE_TITLE = "state_title";
     private static final String STATE_HTML = "state_html";
+
+    private File pendingCameraFile = null;
+    private Uri pendingCameraUri = null;
 
     private NoteRepository repo;
     private SettingsManager settings;
@@ -142,6 +151,32 @@ public class NoteEditorActivity extends AppCompatActivity {
             }
     );
 
+    private final ActivityResultLauncher<String> cameraPermissionLauncher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(),
+            granted -> {
+                if (granted) launchCameraCapture();
+                else Toast.makeText(this, "Camera permission is needed to take photo attachments.", Toast.LENGTH_LONG).show();
+            }
+    );
+
+    private final ActivityResultLauncher<Uri> takePictureLauncher = registerForActivityResult(
+            new ActivityResultContracts.TakePicture(),
+            saved -> {
+                if (saved && pendingCameraFile != null && pendingCameraFile.exists()) {
+                    Attachment att = new Attachment();
+                    att.setNoteId(note.getId());
+                    att.setType(Attachment.TYPE_IMAGE);
+                    att.setDisplayName("Photo " + DateUtils.formatTime(System.currentTimeMillis()));
+                    att.setUriOrPath(pendingCameraUri.toString());
+                    att.setMimeType("image/jpeg");
+                    att.setFileSize(pendingCameraFile.length());
+                    repo.saveAttachment(att);
+                    refreshAttachments();
+                    Toast.makeText(this, "Photo attached!", Toast.LENGTH_SHORT).show();
+                }
+            }
+    );
+
     private final ActivityResultLauncher<String> notifPermissionLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(),
             granted -> {
@@ -188,6 +223,9 @@ public class NoteEditorActivity extends AppCompatActivity {
         }
         if (getIntent().getBooleanExtra(EXTRA_START_VOICE, false)) {
             requestOrStartRecording();
+        }
+        if (getIntent().getBooleanExtra(EXTRA_START_CAMERA, false)) {
+            requestOrLaunchCamera();
         }
     }
 
@@ -286,6 +324,7 @@ public class NoteEditorActivity extends AppCompatActivity {
 
         if (noteId > 0) {
             note = repo.getNoteById(noteId, true);
+            if (note != null) repo.markNoteOpened(noteId);
         }
         if (note == null) {
             note = new Note();
@@ -294,6 +333,17 @@ public class NoteEditorActivity extends AppCompatActivity {
             if (fId > 0) note.setFolderId(fId);
             long cId = getIntent().getLongExtra(EXTRA_CATEGORY_ID, -1);
             if (cId > 0) note.setCategoryId(cId);
+            long nDate = getIntent().getLongExtra(EXTRA_NOTE_DATE, 0L);
+            if (nDate > 0) note.setNoteDate(nDate);
+
+            String tplTitle = getIntent().getStringExtra(EXTRA_TEMPLATE_TITLE);
+            String tplBody = getIntent().getStringExtra(EXTRA_TEMPLATE_BODY);
+            String tplType = getIntent().getStringExtra(EXTRA_TEMPLATE_TYPE);
+            String tplColor = getIntent().getStringExtra(EXTRA_TEMPLATE_COLOR);
+            if (tplTitle != null) { note.setTitle(tplTitle); dirty = true; }
+            if (tplBody != null) { note.setContent(tplBody); note.setContentHtml(tplBody.replace("\n", "<br>")); dirty = true; }
+            if (tplType != null && !tplType.isEmpty()) note.setNoteType(tplType);
+            if (tplColor != null && !tplColor.isEmpty()) note.setColorKey(tplColor);
 
             // Handle ACTION_SEND shared text
             if (Intent.ACTION_SEND.equals(getIntent().getAction()) && "text/plain".equals(getIntent().getType())) {
@@ -1006,7 +1056,18 @@ public class NoteEditorActivity extends AppCompatActivity {
             note.setFavorite(!note.isFavorite());
             saveNoteNow(true, "autosave");
             Toast.makeText(this, note.isFavorite() ? "Added to Favorites" : "Removed from Favorites", Toast.LENGTH_SHORT).show();
-        } else if (id == R.id.action_color) showColorPaletteDialog();
+        } else if (id == R.id.action_duplicate) {
+            saveNoteNow(false, "manual");
+            long dupId = repo.duplicateNote(note.getId());
+            if (dupId > 0) {
+                Toast.makeText(this, "Note duplicated!", Toast.LENGTH_SHORT).show();
+                Intent dup = new Intent(this, NoteEditorActivity.class);
+                dup.putExtra(EXTRA_NOTE_ID, dupId);
+                startActivity(dup);
+            }
+        } else if (id == R.id.action_camera) requestOrLaunchCamera();
+        else if (id == R.id.action_note_type) showNoteTypeDialog();
+        else if (id == R.id.action_color) showColorPaletteDialog();
         else if (id == R.id.action_reminder) checkNotifAndShowReminder();
         else if (id == R.id.action_lock) toggleLockNote();
         else if (id == R.id.action_history) showHistoryDialog();
@@ -1037,6 +1098,49 @@ public class NoteEditorActivity extends AppCompatActivity {
         } else if (id == R.id.action_info) showNoteInfo();
         else return super.onOptionsItemSelected(item);
         return true;
+    }
+
+    private void requestOrLaunchCamera() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            launchCameraCapture();
+        } else {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+        }
+    }
+
+    private void launchCameraCapture() {
+        ensureNotePersisted();
+        try {
+            File dir = new File(getFilesDir(), "camera_photos");
+            if (!dir.exists()) dir.mkdirs();
+            pendingCameraFile = new File(dir, "photo_" + DateUtils.formatFileStamp() + ".jpg");
+            pendingCameraUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", pendingCameraFile);
+            takePictureLauncher.launch(pendingCameraUri);
+        } catch (Exception e) {
+            Toast.makeText(this, "Could not open camera: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void showNoteTypeDialog() {
+        String[] labels = {"Standard Note", "Daily Journal", "Personal Diary", "Daily Planner", "Meeting Notes", "Study Notes", "Shopping List", "Pick Calendar Date…"};
+        String[] types = {"note", "journal", "diary", "planner", "meeting", "study", "shopping"};
+        new AlertDialog.Builder(this).setTitle("Note Type & Date")
+                .setItems(labels, (d, which) -> {
+                    if (which < types.length) {
+                        note.setNoteType(types[which]);
+                        markDirty();
+                        Toast.makeText(this, "Type set to " + labels[which], Toast.LENGTH_SHORT).show();
+                    } else {
+                        Calendar cal = Calendar.getInstance();
+                        if (note.getNoteDate() > 0) cal.setTimeInMillis(note.getNoteDate());
+                        new DatePickerDialog(this, (view, y, m, day) -> {
+                            cal.set(y, m, day, 9, 0, 0);
+                            note.setNoteDate(cal.getTimeInMillis());
+                            markDirty();
+                            Toast.makeText(this, "Linked to " + DateUtils.formatFull(note.getNoteDate()), Toast.LENGTH_SHORT).show();
+                        }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
+                    }
+                }).show();
     }
 
     private void applySnapshot(UndoRedoHelper.Snapshot snap) {

@@ -1,7 +1,6 @@
 package com.cartooninc.avengersnotepad.adapter;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.BackgroundColorSpan;
@@ -23,8 +22,10 @@ import com.cartooninc.avengersnotepad.util.DateUtils;
 import com.google.android.material.card.MaterialCardView;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
     public interface Listener {
@@ -33,10 +34,12 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
     }
 
     private final List<Note> items = new ArrayList<>();
+    private final Set<Long> selectedIds = new HashSet<>();
     private final Listener listener;
     private String highlightQuery = "";
     private boolean hideLockedPreview = true;
     private boolean highContrast = false;
+    private boolean selectionMode = false;
 
     public NoteAdapter(Listener listener) {
         this.listener = listener;
@@ -45,6 +48,49 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
     public void setItems(List<Note> list) {
         items.clear();
         if (list != null) items.addAll(list);
+        notifyDataSetChanged();
+    }
+
+    public List<Note> getSelectedNotes() {
+        List<Note> out = new ArrayList<>();
+        for (Note n : items) {
+            if (selectedIds.contains(n.getId())) out.add(n);
+        }
+        return out;
+    }
+
+    public Set<Long> getSelectedIds() {
+        return new HashSet<>(selectedIds);
+    }
+
+    public boolean isSelectionMode() {
+        return selectionMode;
+    }
+
+    public void startSelection(long noteId) {
+        selectionMode = true;
+        selectedIds.clear();
+        selectedIds.add(noteId);
+        notifyDataSetChanged();
+    }
+
+    public void toggleSelection(long noteId) {
+        if (selectedIds.contains(noteId)) selectedIds.remove(noteId);
+        else selectedIds.add(noteId);
+        if (selectedIds.isEmpty()) selectionMode = false;
+        notifyDataSetChanged();
+    }
+
+    public void selectAll() {
+        selectionMode = true;
+        selectedIds.clear();
+        for (Note n : items) selectedIds.add(n.getId());
+        notifyDataSetChanged();
+    }
+
+    public void clearSelection() {
+        selectionMode = false;
+        selectedIds.clear();
         notifyDataSetChanged();
     }
 
@@ -69,18 +115,25 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
         Note n = items.get(position);
         Context ctx = h.itemView.getContext();
 
+        boolean isSelected = selectedIds.contains(n.getId());
         int bg = NoteColorPalette.getBgColor(ctx, n.getColorKey());
         int accent = NoteColorPalette.getAccentColor(ctx, n.getColorKey());
         h.card.setCardBackgroundColor(bg);
-        h.card.setStrokeWidth(highContrast ? 3 : 1);
-        h.card.setStrokeColor(highContrast ? accent : ContextCompat.getColor(ctx, R.color.divider_color));
-        h.accentStrip.setBackgroundColor(accent);
+        if (isSelected) {
+            h.card.setStrokeWidth(5);
+            h.card.setStrokeColor(ContextCompat.getColor(ctx, R.color.brand_secondary));
+        } else {
+            h.card.setStrokeWidth(highContrast ? 3 : 1);
+            h.card.setStrokeColor(highContrast ? accent : ContextCompat.getColor(ctx, R.color.divider_color));
+        }
+        h.accentStrip.setBackgroundColor(isSelected ? ContextCompat.getColor(ctx, R.color.brand_secondary) : accent);
 
         h.tvTitle.setText(highlight(ctx, n.getDisplayTitle(), highlightQuery));
 
         if (n.isLocked() && hideLockedPreview) {
             h.tvPreview.setText(R.string.lock_note_preview_hidden);
             h.tvPreview.setAlpha(0.8f);
+            h.tvPreview.setVisibility(View.VISIBLE);
         } else {
             String prev = n.getPlainPreview().trim();
             h.tvPreview.setAlpha(1f);
@@ -97,7 +150,11 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
         h.ivLock.setVisibility(n.isLocked() ? View.VISIBLE : View.GONE);
 
         boolean anyBadge = false;
-        if (!n.getFolderName().isEmpty()) {
+        if (!"note".equalsIgnoreCase(n.getNoteType())) {
+            h.tvFolder.setVisibility(View.VISIBLE);
+            h.tvFolder.setText(n.getNoteType().toUpperCase(Locale.getDefault()));
+            anyBadge = true;
+        } else if (!n.getFolderName().isEmpty()) {
             h.tvFolder.setVisibility(View.VISIBLE);
             h.tvFolder.setText(n.getFolderName());
             anyBadge = true;

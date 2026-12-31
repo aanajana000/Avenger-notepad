@@ -13,4 +13,7 @@ public class NoteStats {
     public int voiceNotes;
     public int attachments;
     public int folders;
+    public int tags;
+    public int templates;
+    public int journals;
 }

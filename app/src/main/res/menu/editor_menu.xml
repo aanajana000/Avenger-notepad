@@ -30,6 +30,21 @@
         android:title="@string/action_favorite"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_duplicate"
+        android:icon="@drawable/ic_duplicate"
+        android:title="@string/action_duplicate"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_camera"
+        android:icon="@drawable/ic_camera"
+        android:title="@string/action_camera"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_note_type"
+        android:icon="@drawable/ic_template"
+        android:title="Note Type / Date"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_color"
         android:icon="@drawable/ic_palette"
         android:title="Note Color"

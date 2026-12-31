@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — Avengers Notepad | Cartoon.inc 🇮🇳</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html"><img src="assets/logo.svg" alt="Avengers Notepad Logo"> Avengers Notepad</a>
+      <button class="menu-toggle" aria-label="Toggle Menu">Menu</button>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="privacy-policy.html" class="active">Privacy Policy</a>
+        <a href="terms-and-conditions.html">Terms</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="doc-hero">
+    <div class="container">
+      <h1>Privacy Policy</h1>
+      <p>Effective Date: December 31, 2026 • Accurate description of Avengers Notepad v2.0.0</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <article class="doc-content">
+      <div class="callout"><strong>Short Summary:</strong> Avengers Notepad is 100% offline-first and declares <strong>no <code>INTERNET</code> permission</strong>. Your notes, voice memos, photos, and settings never leave your device unless <em>you</em> explicitly share or export them.</div>
+
+      <h2>1. Introduction</h2>
+      <p>This Privacy Policy explains how <strong>Avengers Notepad</strong> (<code>com.cartooninc.avengersnotepad</code>), developed by <strong>Cartoon.inc 🇮🇳</strong>, handles information on your Android device. We describe only the actual behavior implemented in the application.</p>
+
+      <h2>2. Information Handled &amp; Local Storage</h2>
+      <p>Avengers Notepad does <strong>not</strong> require user registration, Google Sign-In, or any online account. All content you create — including notes, titles, formatting, folders, categories, tags, checklists, templates, reminders, voice notes, photos, search history, and app preferences — is stored locally inside the application's private SQLite database and private app storage directory on your device.</p>
+
+      <h2>3. Device Permissions Used</h2>
+      <ul>
+        <li><strong>Microphone (<code>RECORD_AUDIO</code>):</strong> Requested only when you tap to record a voice memo. Audio is saved locally as an <code>.m4a</code> file inside app storage.</li>
+        <li><strong>Camera (<code>CAMERA</code>):</strong> Requested only when you tap to capture a photo attachment. Photos are saved locally inside app storage and attached to the selected note.</li>
+        <li><strong>Notifications (<code>POST_NOTIFICATIONS</code>):</strong> Used on Android 13+ only to display local reminders you schedule.</li>
+        <li><strong>Exact Alarms &amp; Boot Completed (<code>SCHEDULE_EXACT_ALARM</code>, <code>RECEIVE_BOOT_COMPLETED</code>, <code>VIBRATE</code>):</strong> Used solely to deliver and reschedule your local reminders after device restarts.</li>
+        <li><strong>Biometrics (<code>USE_BIOMETRIC</code>):</strong> Used through Android's native <code>BiometricPrompt</code> API only if you enable App Lock or Private Notes. Biometric data is processed solely by the Android OS; the app never reads or stores biometric templates.</li>
+        <li><strong>File Access (Storage Access Framework):</strong> Used only when you choose to attach, import, export, or back up files via the system file picker.</li>
+      </ul>
+
+      <h2>4. Data Security &amp; Encryption</h2>
+      <ul>
+        <li><strong>Security PINs:</strong> Never stored in plain text. PINs and optional recovery answers are stored using salted <strong>PBKDF2-HMAC-SHA256</strong> hashes (12,000 iterations) with constant-time comparison.</li>
+        <li><strong>Locked Note Content:</strong> When you lock a note, its body text and formatted HTML are encrypted at rest using <strong>AES-256-GCM</strong> with a key managed by the <strong>Android Keystore</strong> system. Unlocked notes are stored in standard local SQLite storage.</li>
+        <li><strong>Screen Protection:</strong> Users may optionally enable <code>FLAG_SECURE</code> in Settings to block screenshots and hide app previews in the recent apps switcher.</li>
+        <li><strong>Backup Exclusion:</strong> Security preference files containing PIN hashes are excluded from Android cloud backup and device transfer rules.</li>
+      </ul>
+
+      <h2>5. Backup, Restore &amp; Export</h2>
+      <p>You control all exports and backups. When you export a note (TXT, Markdown, PDF), share content via the Android Sharesheet, or create a JSON/SQLite backup, the destination app or location you select handles that file under its own privacy terms. Note that exported plaintext files (TXT/MD/PDF) and JSON backups contain unencrypted note text so you can read and restore them; store your backups securely.</p>
+
+      <h2>6. Data Sharing, Analytics &amp; Transmission</h2>
+      <p>Avengers Notepad contains <strong>no advertising SDKs, no analytics trackers, no crash-reporting servers, and no remote backend</strong>. The Android application declares no <code>INTERNET</code> permission and does not transmit data over any network. Links to our GitHub Pages documentation (About, Privacy Policy, Terms, Contact) open strictly in your device's external web browser only when you tap them.</p>
+
+      <h2>7. Third-Party Libraries</h2>
+      <p>The app uses standard AndroidX and Google Material Components libraries packaged locally into the APK. None of these libraries perform telemetry or data collection inside this offline application.</p>
+
+      <h2>8. Data Retention &amp; Deletion</h2>
+      <p>Your data remains on your device for as long as you keep it. You can move notes to Trash, permanently delete individual notes, empty Trash, remove voice memos/attachments, clear search/revision history, or uninstall the app to remove all local app-private data. (Files you exported to external folders or shared elsewhere remain until you delete them from those locations.)</p>
+
+      <h2>9. Children's Privacy</h2>
+      <p>Because Avengers Notepad operates offline without accounts, tracking, or data collection, it does not knowingly collect personal information from children or any other users over the internet.</p>
+
+      <h2>10. Changes to This Privacy Policy</h2>
+      <p>If future versions of Avengers Notepad change how permissions, storage, or features handle data, this Privacy Policy page will be updated to reflect the actual changes along with a new effective date.</p>
+
+      <h2>11. Contact</h2>
+      <p>If you have questions about this Privacy Policy, please visit <a href="contact.html">Contact &amp; Support</a> or open an issue at <a href="https://github.com/aanajana000/Avenger-notepad/issues">github.com/aanajana000/Avenger-notepad/issues</a>.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="container footer-grid">
+      <div>© <span id="year"></span> Cartoon.inc 🇮🇳 — Avengers Notepad</div>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="terms-and-conditions.html">Terms &amp; Conditions</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </footer>
+  <script src="js/main.js"></script>
+</body>
+</html>

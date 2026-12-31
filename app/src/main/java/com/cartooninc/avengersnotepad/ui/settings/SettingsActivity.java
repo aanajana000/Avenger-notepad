@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -55,6 +56,20 @@ public class SettingsActivity extends AppCompatActivity {
             }
     );
 
+    private final ActivityResultLauncher<Intent> createDbBackupLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            res -> {
+                if (res.getResultCode() == RESULT_OK && res.getData() != null && res.getData().getData() != null) {
+                    try {
+                        ExportImportManager.exportSqliteDatabaseToUri(this, res.getData().getData());
+                        Toast.makeText(this, "Full SQLite database backup saved!", Toast.LENGTH_LONG).show();
+                    } catch (Exception e) {
+                        Toast.makeText(this, "Database backup failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                }
+            }
+    );
+
     private final ActivityResultLauncher<Intent> restoreBackupLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             res -> {
@@ -83,6 +98,7 @@ public class SettingsActivity extends AppCompatActivity {
         settings = new SettingsManager(this);
         ThemeHelper.applyTheme(settings.getThemeMode());
         super.onCreate(savedInstanceState);
+        ThemeHelper.applyScreenSecurity(this, settings);
         setContentView(R.layout.activity_settings);
 
         security = new SecurityManager(this);
@@ -98,7 +114,15 @@ public class SettingsActivity extends AppCompatActivity {
     private void buildSettings() {
         container.removeAllViews();
 
-        // 1. Appearance & Theme
+        // 1. Personalization & Dashboard
+        addHeader("PERSONALIZATION & DASHBOARD");
+        String display = settings.getUserDisplayName();
+        addRow(R.drawable.ic_edit, "Display Name (Greeting)", display.isEmpty() ? "Tap to personalize dashboard greeting" : display, v -> showNameDialog());
+        addSwitch(R.drawable.ic_note, "Show Greeting Banner", "Display personalized navy hero card on home", settings.isShowGreeting(), v -> settings.setShowGreeting(v));
+        addSwitch(R.drawable.ic_template, "Show Quick Actions Bar", "Show Note, To-Do, Templates, Calendar, Voice, Camera", settings.isShowQuickActions(), v -> settings.setShowQuickActions(v));
+        addSwitch(R.drawable.ic_grid, "Show Note Statistics Strip", "Display live counts on the home dashboard", settings.isShowStats(), v -> settings.setShowStats(v));
+
+        // 2. Appearance & Theme
         addHeader("APPEARANCE & THEME");
         addRow(R.drawable.ic_palette, "Theme Mode", labelForTheme(settings.getThemeMode()), v -> showThemeDialog());
         addRow(R.drawable.ic_palette, "Default Note Color", NoteColorPalette.find(settings.getDefaultNoteColor()).label, v -> showDefaultColorDialog());
@@ -108,14 +132,14 @@ public class SettingsActivity extends AppCompatActivity {
             buildSettings();
         });
 
-        // 2. Editor Preferences & General
+        // 3. General & Editor Preferences
         addHeader("GENERAL & EDITOR PREFERENCES");
         addRow(R.drawable.ic_sort, "Default Note Sorting", settings.getSortOption().label, v -> showSortDialog());
         addRow(R.drawable.ic_save, "Autosave Interval", (settings.getAutosaveIntervalMs() / 1000.0) + " seconds", v -> showAutosaveDialog());
         addSwitch(R.drawable.ic_edit, "Spellcheck Suggestions", "Enable keyboard spellcheck in editor", settings.isSpellcheckEnabled(), v -> settings.setSpellcheckEnabled(v));
         addSwitch(R.drawable.ic_delete, "Confirm Before Deleting", "Ask before moving notes to Trash", settings.isConfirmDeleteEnabled(), v -> settings.setConfirmDeleteEnabled(v));
 
-        // 3. Reminders & Notifications
+        // 4. Reminders & Notifications
         addHeader("REMINDERS & NOTIFICATIONS");
         addSwitch(R.drawable.ic_alarm, "Enable Reminders", "Allow scheduled note notifications", settings.isRemindersEnabled(), v -> settings.setRemindersEnabled(v));
         addSwitch(R.drawable.ic_alarm, "Reminder Vibration", "Vibrate when a reminder fires", settings.isReminderVibrate(), v -> settings.setReminderVibrate(v));
@@ -125,8 +149,8 @@ public class SettingsActivity extends AppCompatActivity {
             try { startActivity(i); } catch (Exception ignored) {}
         });
 
-        // 4. Privacy & App Lock
-        addHeader("PRIVACY & APP LOCK");
+        // 5. Privacy & Security
+        addHeader("PRIVACY, APP LOCK & SECURITY");
         addSwitch(R.drawable.ic_lock, "Hide Locked Note Previews", "Mask content of private notes in lists", settings.isHideLockedPreview(), v -> settings.setHideLockedPreview(v));
         addSwitch(R.drawable.ic_lock, "Screen Security (FLAG_SECURE)", "Block screenshots and recents thumbnails", settings.isFlagSecureEnabled(), v -> {
             settings.setFlagSecureEnabled(v);
@@ -141,6 +165,7 @@ public class SettingsActivity extends AppCompatActivity {
                 security.setAppLockEnabled(v);
             }
         });
+        addRow(R.drawable.ic_alarm, "Auto-Lock Timeout", labelForTimeout(security.getLockTimeoutSeconds()), v -> showTimeoutDialog());
         addRow(R.drawable.ic_lock_open, security.hasPin() ? "Change PIN" : "Set Security PIN", "Stored as salted PBKDF2-HMAC-SHA256 hash", v -> {
             Intent i = new Intent(this, LockActivity.class);
             i.putExtra(LockActivity.EXTRA_MODE, security.hasPin() ? LockActivity.MODE_CHANGE_PIN : LockActivity.MODE_SETUP_PIN);
@@ -148,16 +173,23 @@ public class SettingsActivity extends AppCompatActivity {
         });
         addSwitch(R.drawable.ic_fingerprint, "Biometric Unlock", security.canUseBiometric(this) ? "Use fingerprint / face where supported" : "Biometric hardware not enrolled", security.isBiometricEnabled(), v -> security.setBiometricEnabled(v));
 
-        // 5. Backup, Import & Export
+        // 6. Backup, Import & Export
         addHeader("BACKUP, IMPORT & EXPORT");
-        addRow(R.drawable.ic_backup, "Create Full JSON Backup", "Export all notes, folders, tags & checklists", v -> {
+        addRow(R.drawable.ic_backup, "Create JSON Backup", "Export notes, folders, tags & checklists (with duplicate check on restore)", v -> {
             Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
             i.addCategory(Intent.CATEGORY_OPENABLE);
             i.setType("application/json");
             i.putExtra(Intent.EXTRA_TITLE, "AvengersNotepad_Backup_" + DateUtils.formatFileStamp() + ".json");
             createBackupLauncher.launch(i);
         });
-        addRow(R.drawable.ic_restore, "Restore From JSON Backup", "Validates backup schema before restoring", v -> {
+        addRow(R.drawable.ic_backup, "Full SQLite Database Backup", "Save exact copy of avengers_notepad.db", v -> {
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("application/octet-stream");
+            i.putExtra(Intent.EXTRA_TITLE, "avengers_notepad_" + DateUtils.formatFileStamp() + ".db");
+            createDbBackupLauncher.launch(i);
+        });
+        addRow(R.drawable.ic_restore, "Restore From JSON Backup", "Validates schema & skips duplicates safely", v -> {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             i.addCategory(Intent.CATEGORY_OPENABLE);
             i.setType("*/*");
@@ -170,15 +202,22 @@ public class SettingsActivity extends AppCompatActivity {
             importTextLauncher.launch(i);
         });
 
-        // 6. Storage
-        addHeader("STORAGE");
+        // 7. Storage & Integrity
+        addHeader("STORAGE & INTEGRITY");
         NoteStats stats = repo.getStats();
         File dbFile = getDatabasePath(DatabaseHelper.DB_NAME);
         long voiceSize = FileUtils.folderSize(new File(getFilesDir(), "voice_notes"));
         addRow(R.drawable.ic_info, "Local Storage Usage",
                 "DB: " + DateUtils.formatFileSize(dbFile.length())
                         + " • Voice: " + DateUtils.formatFileSize(voiceSize)
-                        + " • " + stats.totalActive + " notes, " + stats.attachments + " attachments", null);
+                        + " • " + stats.totalActive + " notes, " + stats.attachments + " attachments, " + stats.templates + " templates", null);
+        addRow(R.drawable.ic_check, "Run Database Integrity Check", "Verify SQLite schema & records (PRAGMA integrity_check)", v -> {
+            String result = repo.checkDatabaseIntegrity();
+            new AlertDialog.Builder(this)
+                    .setTitle("Database Health")
+                    .setMessage("SQLite integrity check result: " + result + "\n\nDatabase Version: v" + DatabaseHelper.DB_VERSION)
+                    .setPositiveButton("OK", null).show();
+        });
         addRow(R.drawable.ic_clear_all, "Clear Search History", "Remove saved recent search terms", v -> {
             settings.clearSearchHistory();
             Toast.makeText(this, "Search history cleared", Toast.LENGTH_SHORT).show();
@@ -188,40 +227,35 @@ public class SettingsActivity extends AppCompatActivity {
             Toast.makeText(this, "Cleared " + n + " history entries", Toast.LENGTH_SHORT).show();
         });
 
-        // 7. Accessibility
+        // 8. Accessibility
         addHeader("ACCESSIBILITY");
         addSwitch(R.drawable.ic_edit, "High Contrast Note Cards", "Stronger card borders for readability", settings.isHighContrastCards(), v -> settings.setHighContrastCards(v));
         addSwitch(R.drawable.ic_format_size, "Large Touch Targets", "Prefer roomier controls where supported", settings.isLargeTouchTargets(), v -> settings.setLargeTouchTargets(v));
 
-        // 8. About & Help
-        addHeader("ABOUT & SUPPORT");
+        // 9. Official Websites (External Browser — NO WebView)
+        addHeader("ABOUT, PRIVACY & LEGAL (OPENS IN BROWSER)");
+        addRow(R.drawable.ic_globe, "About Avengers Notepad", getString(R.string.url_website_about), v -> openExternal(getString(R.string.url_website_about)));
+        addRow(R.drawable.ic_lock, "Privacy Policy", getString(R.string.url_website_privacy), v -> openExternal(getString(R.string.url_website_privacy)));
+        addRow(R.drawable.ic_info, "Terms and Conditions", getString(R.string.url_website_terms), v -> openExternal(getString(R.string.url_website_terms)));
+        addRow(R.drawable.ic_help, "Contact Support", getString(R.string.url_website_contact), v -> openExternal(getString(R.string.url_website_contact)));
+
+        // 10. Help & About
+        addHeader("APP INFO & HELP");
         addRow(R.drawable.ic_help, "Replay Onboarding Tutorial", "View the Avengers Notepad feature guide again", v -> {
             Intent i = new Intent(this, OnboardingActivity.class);
             i.putExtra(OnboardingActivity.EXTRA_REPLAY, true);
             startActivity(i);
         });
-        addRow(R.drawable.ic_help, "Help & FAQ", "How autosave, encryption & backups work", v -> new AlertDialog.Builder(this)
-                .setTitle("Help & Support")
-                .setMessage("• Autosave: Notes save automatically while you type and whenever you leave the editor.\n\n"
-                        + "• Privacy: Locked notes are encrypted with AES-256-GCM via Android Keystore. PINs are PBKDF2 hashed with a random salt.\n\n"
-                        + "• Folders: Deleting a folder never deletes your notes.\n\n"
-                        + "• Offline: Zero internet permission required. Export JSON backups anytime to keep a copy safe.")
-                .setPositiveButton("Got it", null).show());
-        addRow(R.drawable.ic_info, "About Avengers Notepad",
-                "Version " + BuildConfig.VERSION_NAME + " • " + getString(R.string.developer_name)
-                        + "\n" + getPackageName(), v -> new AlertDialog.Builder(this)
-                .setTitle("Avengers Notepad v" + BuildConfig.VERSION_NAME)
-                .setMessage("Developed by Cartoon.inc 🇮🇳\n\n"
-                        + getString(R.string.privacy_offline_note) + "\n\n"
-                        + getString(R.string.original_artwork_note))
-                .setPositiveButton("Close", null).show());
+        addRow(R.drawable.ic_info, "Version Information",
+                "Avengers Notepad v" + BuildConfig.VERSION_NAME + " (Build " + BuildConfig.VERSION_CODE + ")\n"
+                        + getString(R.string.developer_name) + " • " + getPackageName(), null);
 
-        // 9. Reset
+        // 11. Reset
         addHeader("RESET");
-        addRow(R.drawable.ic_restore, "Reset Settings to Defaults", "Resets preferences only (keeps your notes)", v -> {
+        addRow(R.drawable.ic_restore, "Reset Settings to Defaults", "Resets preferences only (keeps ALL notes)", v -> {
             new AlertDialog.Builder(this)
                     .setTitle("Reset Preferences?")
-                    .setMessage("This restores theme, font, sorting, and editor settings to defaults. Your notes, folders, and attachments will NOT be deleted.")
+                    .setMessage("This restores theme, font, sorting, dashboard toggles, and editor preferences. Your notes, folders, templates, and attachments will NOT be deleted.")
                     .setPositiveButton("Reset", (d, w) -> {
                         settings.resetToDefaults();
                         ThemeHelper.applyTheme(settings.getThemeMode());
@@ -232,13 +266,21 @@ public class SettingsActivity extends AppCompatActivity {
         });
     }
 
+    private void openExternal(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Exception e) {
+            Toast.makeText(this, "Could not open external browser.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
     private void addHeader(String title) {
         TextView tv = new TextView(this);
         tv.setText(title);
         tv.setTextSize(11.5f);
         tv.setLetterSpacing(0.06f);
         tv.setTextColor(ContextCompat.getColor(this, R.color.brand_secondary));
-        tv.setPadding(24, 36, 16, 10);
+        tv.setPadding(24, 34, 16, 10);
         tv.setTypeface(null, android.graphics.Typeface.BOLD);
         container.addView(tv);
     }
@@ -267,10 +309,37 @@ public class SettingsActivity extends AppCompatActivity {
         container.addView(row);
     }
 
+    private void showNameDialog() {
+        EditText et = new EditText(this);
+        et.setHint("Your name");
+        et.setText(settings.getUserDisplayName());
+        new AlertDialog.Builder(this).setTitle("Display Name").setView(et)
+                .setPositiveButton("Save", (d, w) -> {
+                    settings.setUserDisplayName(et.getText().toString());
+                    buildSettings();
+                }).setNegativeButton("Cancel", null).show();
+    }
+
     private String labelForTheme(String mode) {
         if (ThemeHelper.THEME_LIGHT.equals(mode)) return "Light Theme";
         if (ThemeHelper.THEME_DARK.equals(mode)) return "Dark Theme";
         return "Automatic (System)";
+    }
+
+    private String labelForTimeout(int sec) {
+        if (sec <= 0) return "Immediately when leaving app";
+        if (sec < 60) return sec + " seconds";
+        return (sec / 60) + (sec == 60 ? " minute" : " minutes");
+    }
+
+    private void showTimeoutDialog() {
+        int[] vals = {0, 60, 300, 900, 1800};
+        String[] labels = {"Immediate", "1 minute", "5 minutes", "15 minutes", "30 minutes"};
+        new AlertDialog.Builder(this).setTitle("Auto-Lock Timeout")
+                .setItems(labels, (d, w) -> {
+                    security.setLockTimeoutSeconds(vals[w]);
+                    buildSettings();
+                }).show();
     }
 
     private void showThemeDialog() {
@@ -329,7 +398,7 @@ public class SettingsActivity extends AppCompatActivity {
         try {
             String json = ExportImportManager.createFullBackupJson(repo);
             FileUtils.writeTextToUri(this, uri, json);
-            Toast.makeText(this, "Full backup saved successfully!", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Full JSON backup saved successfully!", Toast.LENGTH_LONG).show();
         } catch (Exception e) {
             Toast.makeText(this, "Backup failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
@@ -338,8 +407,13 @@ public class SettingsActivity extends AppCompatActivity {
     private void restoreBackupFromUri(Uri uri) {
         try {
             String raw = FileUtils.readTextFromUri(this, uri);
-            int count = ExportImportManager.restoreFromBackupJson(repo, raw);
-            Toast.makeText(this, "Restored " + count + " notes from backup!", Toast.LENGTH_LONG).show();
+            ExportImportManager.RestoreResult res = ExportImportManager.restoreFromBackupJson(repo, raw, true);
+            new AlertDialog.Builder(this)
+                    .setTitle("Backup Restore Summary")
+                    .setMessage("Restored: " + res.imported + " notes\n"
+                            + "Skipped duplicates: " + res.skippedDuplicates + "\n"
+                            + "Failed entries: " + res.failed)
+                    .setPositiveButton("OK", null).show();
             buildSettings();
         } catch (Exception e) {
             Toast.makeText(this, "Restore rejected: " + e.getMessage(), Toast.LENGTH_LONG).show();
