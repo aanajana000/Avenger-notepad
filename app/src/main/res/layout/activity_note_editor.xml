@@ -288,15 +288,18 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Bottom Rich Text Formatting Toolbar -->
+    <!-- Floating Liquid Glass Rich Text Formatting Toolbar -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/surface_card"
-        android:elevation="6dp"
-        android:paddingStart="4dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_glass_toolbar"
+        android:elevation="8dp"
+        android:paddingStart="8dp"
         android:paddingTop="4dp"
-        android:paddingEnd="4dp"
+        android:paddingEnd="8dp"
         android:paddingBottom="4dp"
         android:scrollbars="none">
 

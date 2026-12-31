@@ -56,7 +56,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                     + "name TEXT NOT NULL, "
                     + "parent_id INTEGER, "
-                    + "color_hex TEXT DEFAULT '#2563EB', "
+                    + "color_hex TEXT DEFAULT '#7C3AED', "
                     + "icon_name TEXT DEFAULT 'folder', "
                     + "sort_order INTEGER DEFAULT 0, "
                     + "created_at INTEGER NOT NULL, "
@@ -67,7 +67,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             db.execSQL("CREATE TABLE " + T_CATEGORIES + " ("
                     + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                     + "name TEXT NOT NULL UNIQUE, "
-                    + "color_hex TEXT DEFAULT '#2563EB', "
+                    + "color_hex TEXT DEFAULT '#7C3AED', "
                     + "icon_name TEXT DEFAULT 'category', "
                     + "is_default INTEGER DEFAULT 0, "
                     + "created_at INTEGER NOT NULL"
@@ -82,7 +82,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     + "folder_id INTEGER, "
                     + "category_id INTEGER, "
                     + "color_key TEXT NOT NULL DEFAULT 'default', "
-                    + "accent_color TEXT NOT NULL DEFAULT '#2563EB', "
+                    + "accent_color TEXT NOT NULL DEFAULT '#7C3AED', "
                     + "is_pinned INTEGER NOT NULL DEFAULT 0, "
                     + "is_favorite INTEGER NOT NULL DEFAULT 0, "
                     + "is_archived INTEGER NOT NULL DEFAULT 0, "
@@ -106,7 +106,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             db.execSQL("CREATE TABLE " + T_TAGS + " ("
                     + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                     + "name TEXT NOT NULL UNIQUE COLLATE NOCASE, "
-                    + "color_hex TEXT DEFAULT '#3B82F6', "
+                    + "color_hex TEXT DEFAULT '#8B5CF6', "
                     + "created_at INTEGER NOT NULL"
                     + ")");
 
@@ -250,7 +250,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private void seedDefaultCategories(SQLiteDatabase db) {
         long now = System.currentTimeMillis();
         String[][] defaults = {
-                {"Personal", "#2563EB", "person"},
+                {"Personal", "#7C3AED", "person"},
                 {"Work", "#0D9488", "work"},
                 {"Study", "#4F46E5", "school"},
                 {"Ideas", "#D97706", "lightbulb"},
@@ -274,14 +274,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         long now = System.currentTimeMillis();
         ContentValues folder = new ContentValues();
         folder.put("name", "Getting Started");
-        folder.put("color_hex", "#2563EB");
+        folder.put("color_hex", "#7C3AED");
         folder.put("icon_name", "folder");
         folder.put("sort_order", 0);
         folder.put("created_at", now);
         folder.put("updated_at", now);
         long folderId = db.insert(T_FOLDERS, null, folder);
 
-        String body = "Welcome to Avengers Notepad 2.0 by Cartoon.inc 🇮🇳!\n\n"
+        String body = "Welcome to Avengers Notepad 2.1 by Cartoon.inc 🇮🇳!\n\n"
                 + "Your notes stay 100% offline on your device with a redesigned dashboard, "
                 + "rich formatting, automatic saving, templates, calendar notes, daily journal, "
                 + "checklists, voice memos, camera & document attachments, reminders, "

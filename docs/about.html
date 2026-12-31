@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About — Avengers Notepad | Cartoon.inc 🇮🇳</title>
+  <title>About &amp; Version History — Avengers Notepad | Cartoon.inc 🇮🇳</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body data-page="about">
   <header class="nav">
     <div class="nav-inner">
       <a class="brand" href="index.html"><img src="assets/logo.svg" alt="Avengers Notepad Logo"> Avengers Notepad</a>
@@ -24,63 +24,93 @@
   <section class="doc-hero">
     <div class="container">
       <h1>About Avengers Notepad</h1>
-      <p>Complete overview of features, security, offline design, and technical credits.</p>
+      <p>Complete overview, verified features, offline security, third-party credits, and permanent Version History.</p>
+      <div class="doc-hero-actions">
+        <button class="btn btn-glass" id="btn-whats-new" type="button" style="color:#fff;border-color:rgba(255,255,255,0.45);background:rgba(255,255,255,0.16);">✨ What’s New</button>
+        <a class="btn btn-glass" href="#version-history" style="color:#fff;border-color:rgba(255,255,255,0.35);background:rgba(255,255,255,0.08);">View Version History</a>
+      </div>
     </div>
   </section>
 
   <main class="container">
     <article class="doc-content">
       <h2>Application Introduction &amp; Purpose</h2>
-      <p><strong>Avengers Notepad</strong> is an independent, native Android personal notepad developed by <strong>Cartoon.inc 🇮🇳</strong>. It is built for writers, students, professionals, and everyday users who want a fast, clutter-free, reliable notebook that stores everything locally on their device without mandatory accounts, subscriptions, or cloud lock-in.</p>
+      <p><strong>Avengers Notepad</strong> is an independent, native Java Android personal notepad developed by <strong>Cartoon.inc 🇮🇳</strong>. It is built for writers, students, professionals, and everyday users who want a clean, fast, reliable notebook where every note stays locally on their device — with zero mandatory accounts, zero ads, and zero cloud lock-in.</p>
 
-      <h2>Version &amp; Package Information</h2>
+      <h2>Verified Project Details</h2>
       <table class="meta-table">
         <tr><th>Application Name</th><td>Avengers Notepad</td></tr>
         <tr><th>Developer / Brand</th><td>Cartoon.inc 🇮🇳</td></tr>
-        <tr><th>Current Version</th><td>2.0.0 (versionCode 2)</td></tr>
         <tr><th>Package ID</th><td><code>com.cartooninc.avengersnotepad</code></td></tr>
+        <tr><th>Current Source Target</th><td>v2.1.0 (versionCode 3) — see Version History below for verified published releases</td></tr>
         <tr><th>Android Compatibility</th><td>Android 7.0 (API 24) through Android 15 (API 35)</td></tr>
-        <tr><th>Network Requirement</th><td>None — intentionally declares zero <code>INTERNET</code> permission</td></tr>
+        <tr><th>Network Permission</th><td>None — intentionally zero <code>INTERNET</code> permission</td></tr>
         <tr><th>Source Repository</th><td><a href="https://github.com/aanajana000/Avenger-notepad">github.com/aanajana000/Avenger-notepad</a></td></tr>
       </table>
 
-      <h2>Complete Features Overview</h2>
+      <h2>Implemented Features</h2>
       <ul>
-        <li><strong>Home Dashboard:</strong> Personalized time-aware greeting, customizable dashboard sections, quick-create bar, live note statistics strip, list &amp; staggered grid views, sorting, filtering, navigation drawer, and bulk multi-select operations.</li>
-        <li><strong>Advanced Rich-Text Editor:</strong> Bold, italic, underline, strikethrough, headings &amp; font sizes, text &amp; highlight colors, left/center/right alignment, bulleted &amp; numbered lists, checklists, hyperlinks, quotes, monospace code, undo/redo, copy/cut/paste/select all, word &amp; character counters, debounced autosave, manual save, duplicate note, and note revision history.</li>
-        <li><strong>Smart Organization:</strong> Custom &amp; nested folders (deleting a folder preserves all notes), 8 default categories plus custom categories, tags, pinning, favorites, archive, trash, and recently opened notes.</li>
-        <li><strong>Productivity Suite:</strong> Daily Journal, Personal Diary, Daily Planner, Meeting Notes, Study Notes, Shopping Lists, Weekly Goals, custom user templates, Calendar Notes, and a dedicated To-Do screen with progress tracking.</li>
-        <li><strong>Reminders &amp; Notifications:</strong> Local Android <code>AlarmManager</code> reminders with one-time, daily, weekly, and monthly repeat schedules plus boot rescheduling.</li>
-        <li><strong>Voice &amp; Attachments:</strong> Genuine AAC/M4A voice recording with pause/resume and playback speed control (0.75x–2.0x), camera photo capture, and multiple SAF attachments (images, PDF, TXT, DOCX, and other documents).</li>
-        <li><strong>Advanced Local Search:</strong> Instant debounced search across title, content, folder, category, and tags with highlighted matches, date range filters, pinned/favorite filters, and persistent search history.</li>
-        <li><strong>Settings &amp; Accessibility:</strong> Light/Dark/System themes, font sizes, autosave intervals, display name personalization, dashboard toggles, high-contrast cards, database integrity check, and Reset to Defaults.</li>
+        <li><strong>Clean Home Dashboard:</strong> Lavender/purple theme, icon filter tiles (All, Recent, Lists, Pinned, Favorites, Journal, Locked), List/Grid toggle, sorting, bulk multi-select mode, and one prominent Plus (+) Liquid Glass FAB opening <em>New Note, Quick Note, Checklist, Voice Note, and Import File</em>.</li>
+        <li><strong>Rich-Text Editor:</strong> Bold, italic, underline, strikethrough, text &amp; highlight colors, font sizes &amp; headings, paragraph alignment, bulleted &amp; numbered lists, checklists, quotes, hyperlinks, monospace code, undo/redo, copy/cut/paste/select all, word &amp; character counters, debounced autosave, manual Save, duplicate note, note backgrounds, and revision history.</li>
+        <li><strong>Smart Organization:</strong> Unlimited notes subject to device storage, custom &amp; nested folders (deleting a folder keeps its notes), 8 default + custom categories, tags, pinning, favorites, archive, trash with confirmation, and recently opened notes.</li>
+        <li><strong>Productivity Suite:</strong> Daily Journal, Personal Diary, Daily Planner, Meeting Notes, Study Notes, Shopping List, Weekly Goals, custom templates, Calendar Notes, dedicated To-Do screen, and local Android <code>AlarmManager</code> reminders with repeat rules.</li>
+        <li><strong>Voice &amp; Attachments:</strong> Genuine AAC/M4A voice recording with pause/resume and playback speed control (0.75x–2.0x), camera photo capture, and multiple SAF attachments (images, PDF, TXT, DOCX, and documents).</li>
+        <li><strong>Security &amp; Privacy:</strong> Salted PBKDF2-HMAC-SHA256 PIN hashing (12,000 iterations), <code>BiometricPrompt</code> unlock where supported, configurable auto-lock timeout, optional <code>FLAG_SECURE</code>, and AES-256-GCM encryption via Android Keystore for locked note content.</li>
+        <li><strong>Backup &amp; Export:</strong> TXT, Markdown, PDF, full SQLite database copy (<code>.db</code>), and schema-validated JSON backup/restore with duplicate detection and <code>PRAGMA integrity_check</code>.</li>
+        <li><strong>Accessibility &amp; Motion:</strong> Light, Dark (deep plum), and System themes, high-contrast note cards, font sizing, and smooth animations that respect Android's reduced-motion setting.</li>
       </ul>
-
-      <h2>Security &amp; Offline-First Design</h2>
-      <p>Avengers Notepad runs completely offline with zero <code>INTERNET</code> permission. Optional App Lock and Private Note protection store PINs strictly as salted PBKDF2-HMAC-SHA256 hashes (12,000 iterations), support Android <code>BiometricPrompt</code> where available, offer configurable auto-lock timeouts, and encrypt locked note content at rest using AES-256-GCM backed by Android Keystore.</p>
 
       <h2>Supported File Formats</h2>
       <ul>
-        <li><strong>Export:</strong> Plain Text (<code>.txt</code>), Markdown (<code>.md</code>), PDF (<code>.pdf</code>), JSON Backup (<code>.json</code>), Full SQLite Database Copy (<code>.db</code>).</li>
-        <li><strong>Import / Attachments:</strong> TXT, Markdown, JSON Backup (schema-validated with duplicate detection), Images/Photos, PDF, DOCX, Audio (<code>.m4a</code>), and general device documents via Storage Access Framework.</li>
+        <li><strong>Export:</strong> Plain Text (<code>.txt</code>), Markdown (<code>.md</code>), PDF (<code>.pdf</code>), JSON Backup (<code>.json</code>), SQLite Database (<code>.db</code>).</li>
+        <li><strong>Import &amp; Attachments:</strong> TXT, Markdown, JSON Backup, Images/Photos, PDF, DOCX, Audio (<code>.m4a</code>), and general documents via Storage Access Framework.</li>
       </ul>
 
-      <h2>Third-Party Library Credits</h2>
-      <p>Built using standard open-source Android libraries:</p>
+      <h2 id="whats-new">Permanent Version History</h2>
+      <p id="version-history">Loaded dynamically from the central source of truth (<code>data/version-history.json</code>). Only verified repository facts and published releases are listed as released.</p>
+      <div class="timeline" id="version-history-container">
+        <p>Loading verified release history…</p>
+      </div>
+
+      <h2>Planned Features (Not Yet Released)</h2>
+      <p>The following items are planned future enhancements and are <strong>not</strong> part of the currently released APK:</p>
+      <ul>
+        <li>Selectable custom app icon variants</li>
+        <li>Optional password-encrypted backup export bundle</li>
+        <li>Automated on-device UI instrumentation tests across Android API levels</li>
+      </ul>
+
+      <h2>Third-Party Library Credits &amp; Acknowledgements</h2>
       <ul>
         <li>AndroidX AppCompat, Core, Activity, Fragment, ConstraintLayout, RecyclerView, CardView, ViewPager2, SwipeRefreshLayout, DocumentFile</li>
         <li>AndroidX Biometric (<code>androidx.biometric:biometric</code>)</li>
         <li>Google Material Components for Android (<code>com.google.android.material:material</code>)</li>
-        <li>JUnit 4 &amp; org.json (unit testing)</li>
+        <li>JUnit 4 &amp; org.json (JVM unit tests)</li>
       </ul>
 
-      <h2>Copyright &amp; Original Branding</h2>
-      <p>© 2026 Cartoon.inc 🇮🇳. All app icons, vector logos, layouts, and themes in Avengers Notepad are original artwork created for this project. Avengers Notepad is an independent personal notepad utility and does not claim affiliation with third-party franchises or trademarks.</p>
-
-      <h2>Support</h2>
-      <p>For questions, bug reports, or feature suggestions, visit the <a href="contact.html">Contact &amp; Support</a> page or open an issue on GitHub.</p>
+      <h2>Copyright &amp; Support</h2>
+      <p>© 2026 Cartoon.inc 🇮🇳. All original icons, lavender spiral artwork, layouts, and themes are created for Avengers Notepad. For support or feedback, visit <a href="contact.html">Contact &amp; Support</a>.</p>
     </article>
   </main>
+
+  <!-- Automatic & Manual Selective Liquid Glass What's New Popup -->
+  <div class="modal-backdrop" id="whats-new-modal" role="dialog" aria-modal="true" aria-labelledby="wn-title" aria-hidden="true">
+    <div class="modal-glass">
+      <div class="modal-head">
+        <div>
+          <h2 id="wn-title">What’s New</h2>
+          <p id="wn-subtitle" style="font-size:0.84rem;color:var(--subtle);margin-top:4px;"></p>
+        </div>
+        <button class="modal-close" id="wn-close-x" type="button" aria-label="Close popup">×</button>
+      </div>
+      <div id="wn-body"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="wn-explore-btn" type="button">Explore Updates</button>
+        <button class="btn btn-glass" id="wn-history-btn" type="button">View Full Version History</button>
+        <button class="btn btn-glass" id="wn-close-btn" type="button">Close</button>
+      </div>
+    </div>
+  </div>
 
   <footer>
     <div class="container footer-grid">

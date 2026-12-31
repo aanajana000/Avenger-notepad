@@ -14,9 +14,9 @@
         <item name="colorSurfaceVariant">@color/surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/text_secondary</item>
         <item name="colorOutline">@color/divider_color</item>
-        <item name="android:statusBarColor">@color/navy_900</item>
+        <item name="android:statusBarColor">@color/surface_bg</item>
         <item name="android:navigationBarColor">@color/surface_bg</item>
-        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
         <item name="materialCardViewStyle">@style/Widget.AvengersNotepad.Card</item>
     </style>
@@ -24,11 +24,11 @@
     <style name="Theme.AvengersNotepad.NoActionBar" parent="Theme.AvengersNotepad" />
 
     <style name="Theme.AvengersNotepad.Splash" parent="Theme.AvengersNotepad">
-        <item name="android:windowBackground">@color/navy_900</item>
-        <item name="android:statusBarColor">@color/navy_900</item>
-        <item name="android:navigationBarColor">@color/navy_950</item>
-        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+        <item name="android:windowBackground">@color/purple_50</item>
+        <item name="android:statusBarColor">@color/purple_50</item>
+        <item name="android:navigationBarColor">@color/purple_100</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
     </style>
 
     <style name="Widget.AvengersNotepad.Card" parent="Widget.Material3.CardView.Elevated">
@@ -41,8 +41,8 @@
     <style name="Widget.AvengersNotepad.Toolbar" parent="Widget.Material3.Toolbar">
         <item name="android:background">@color/surface_toolbar</item>
         <item name="titleTextColor">@color/surface_toolbar_text</item>
-        <item name="subtitleTextColor">@color/text_on_dark_muted</item>
-        <item name="navigationIconTint">@color/surface_toolbar_text</item>
+        <item name="subtitleTextColor">@color/text_secondary</item>
+        <item name="navigationIconTint">@color/text_primary</item>
     </style>
 
     <style name="Widget.AvengersNotepad.EditorToolBtn" parent="Widget.Material3.Button.IconButton">
@@ -56,8 +56,8 @@
     </style>
 
     <style name="Widget.AvengersNotepad.SectionHeader" parent="TextAppearance.Material3.TitleSmall">
-        <item name="android:textColor">@color/brand_secondary</item>
+        <item name="android:textColor">@color/brand_primary</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">0.04</item>
+        <item name="android:letterSpacing">0.03</item>
     </style>
 </resources>

@@ -744,7 +744,7 @@ public class NoteRepository {
         }
         ContentValues cv = new ContentValues();
         cv.put("name", clean);
-        cv.put("color_hex", "#3B82F6");
+        cv.put("color_hex", "#8B5CF6");
         cv.put("created_at", System.currentTimeMillis());
         return db.insert(DatabaseHelper.T_TAGS, null, cv);
     }

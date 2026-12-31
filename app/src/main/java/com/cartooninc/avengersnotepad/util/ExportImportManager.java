@@ -65,7 +65,7 @@ public final class ExportImportManager {
                 sb.append(item.isChecked() ? "[x] " : "[ ] ").append(item.getText()).append("\n");
             }
         }
-        sb.append("\n— Exported from Avengers Notepad 2.0 by Cartoon.inc 🇮🇳\n");
+        sb.append("\n— Exported from Avengers Notepad 2.1 by Cartoon.inc 🇮🇳\n");
         return sb.toString();
     }
 
@@ -155,7 +155,7 @@ public final class ExportImportManager {
         int contentWidth = pageWidth - margin * 2;
 
         Paint titlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        titlePaint.setColor(Color.parseColor("#0D1B2A"));
+        titlePaint.setColor(Color.parseColor("#1E1338"));
         titlePaint.setTextSize(18f);
         titlePaint.setFakeBoldText(true);
 
@@ -191,11 +191,11 @@ public final class ExportImportManager {
             if (pageNum == 1) {
                 canvas.drawText(note.getDisplayTitle(), margin, y, titlePaint);
                 y += 18;
-                String meta = "Avengers Notepad 2.0 • Cartoon.inc • Updated " + DateUtils.formatFull(note.getUpdatedAt());
+                String meta = "Avengers Notepad 2.1 • Cartoon.inc • Updated " + DateUtils.formatFull(note.getUpdatedAt());
                 canvas.drawText(meta, margin, y, metaPaint);
                 y += 12;
                 Paint rule = new Paint();
-                rule.setColor(Color.parseColor("#2563EB"));
+                rule.setColor(Color.parseColor("#7C3AED"));
                 rule.setStrokeWidth(1.5f);
                 canvas.drawLine(margin, y, pageWidth - margin, y, rule);
                 y += 22;
@@ -239,7 +239,7 @@ public final class ExportImportManager {
         JSONObject root = new JSONObject();
         root.put("app", "Avengers Notepad");
         root.put("developer", "Cartoon.inc");
-        root.put("appVersion", "2.0.0");
+        root.put("appVersion", "2.1.0");
         root.put("schemaVersion", 2);
         root.put("exportedAt", System.currentTimeMillis());
 
@@ -320,7 +320,7 @@ public final class ExportImportManager {
                 if (!name.isEmpty() && !folderMap.containsKey(name.toLowerCase())) {
                     Folder f = new Folder();
                     f.setName(name);
-                    f.setColorHex(fo.optString("colorHex", "#2563EB"));
+                    f.setColorHex(fo.optString("colorHex", "#7C3AED"));
                     f.setIconName(fo.optString("iconName", "folder"));
                     long id = repo.saveFolder(f);
                     if (id > 0) folderMap.put(name.toLowerCase(), id);
@@ -338,7 +338,7 @@ public final class ExportImportManager {
                 if (!name.isEmpty() && !catMap.containsKey(name.toLowerCase())) {
                     Category c = new Category();
                     c.setName(name);
-                    c.setColorHex(co.optString("colorHex", "#2563EB"));
+                    c.setColorHex(co.optString("colorHex", "#7C3AED"));
                     c.setDefault(false);
                     long id = repo.saveCategory(c);
                     if (id > 0) catMap.put(name.toLowerCase(), id);

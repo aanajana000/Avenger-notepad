@@ -4,7 +4,7 @@ public class Folder {
     private long id;
     private String name = "";
     private Long parentId;
-    private String colorHex = "#2563EB";
+    private String colorHex = "#7C3AED";
     private String iconName = "folder";
     private int sortOrder;
     private int noteCount;
@@ -26,7 +26,7 @@ public class Folder {
     public Long getParentId() { return parentId; }
     public void setParentId(Long parentId) { this.parentId = parentId; }
 
-    public String getColorHex() { return colorHex == null || colorHex.isEmpty() ? "#2563EB" : colorHex; }
+    public String getColorHex() { return colorHex == null || colorHex.isEmpty() ? "#7C3AED" : colorHex; }
     public void setColorHex(String colorHex) { this.colorHex = colorHex; }
 
     public String getIconName() { return iconName == null || iconName.isEmpty() ? "folder" : iconName; }

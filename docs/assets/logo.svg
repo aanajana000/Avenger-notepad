@@ -1,18 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0D1B2A"/>
-      <stop offset="55%" stop-color="#152E4D"/>
-      <stop offset="100%" stop-color="#2563EB"/>
+    <linearGradient id="lavBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EDE9FE"/>
+      <stop offset="55%" stop-color="#DDD6FE"/>
+      <stop offset="100%" stop-color="#C4B5FD"/>
+    </linearGradient>
+    <linearGradient id="padGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9333EA"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
     </linearGradient>
   </defs>
-  <rect width="108" height="108" rx="24" fill="url(#bg)"/>
-  <polygon points="54,18 82,34 82,74 54,90 26,74 26,34" fill="#3B82F6"/>
-  <polygon points="54,25 76,38 76,70 54,83 32,70 32,38" fill="#0D1B2A"/>
-  <path d="M41,37 L59,37 L67,45 L67,69 C67,71.2 65.2,73 63,73 L41,73 C38.8,73 37,71.2 37,69 L37,41 C37,38.8 38.8,37 41,37 Z" fill="#FFFFFF"/>
-  <polygon points="59,37 59,45 67,45" fill="#93C5FD"/>
-  <rect x="42" y="49" width="19" height="3.2" rx="1.5" fill="#2563EB"/>
-  <rect x="42" y="56" width="19" height="3.2" rx="1.5" fill="#2563EB"/>
-  <rect x="42" y="63" width="13" height="3.2" rx="1.5" fill="#2563EB"/>
-  <path d="M70,22 L72,27 L77,29 L72,31 L70,36 L68,31 L63,29 L68,27 Z" fill="#60A5FA"/>
+  <rect width="108" height="108" rx="26" fill="url(#lavBg)"/>
+  <rect x="27" y="24" width="52" height="58" rx="10" transform="rotate(-5 53 53)" fill="#5B21B6" opacity="0.25"/>
+  <rect x="25" y="22" width="52" height="58" rx="10" transform="rotate(-5 51 51)" fill="url(#padGrad)"/>
+  <rect x="31" y="28" width="42" height="45" rx="6" transform="rotate(-5 52 50)" fill="#FFFFFF"/>
+  <rect x="35" y="15" width="6" height="15" rx="3" fill="#A78BFA"/>
+  <rect x="47" y="14" width="6" height="15" rx="3" fill="#A78BFA"/>
+  <rect x="59" y="13" width="6" height="15" rx="3" fill="#A78BFA"/>
+  <rect x="39" y="40" width="24" height="3.2" rx="1.6" transform="rotate(-5 51 42)" fill="#DDD6FE"/>
+  <rect x="40" y="49" width="24" height="3.2" rx="1.6" transform="rotate(-5 52 51)" fill="#DDD6FE"/>
+  <rect x="41" y="58" width="17" height="3.2" rx="1.6" transform="rotate(-5 49 60)" fill="#DDD6FE"/>
+  <g transform="rotate(42 74 54)">
+    <rect x="70" y="34" width="8" height="30" rx="2" fill="#FBBF24"/>
+    <rect x="70" y="30" width="8" height="6" rx="2" fill="#EC4899"/>
+    <polygon points="70,64 78,64 74,73" fill="#4C1D95"/>
+  </g>
+  <path d="M16,50 L18,54.5 L22.5,56.5 L18,58.5 L16,63 L14,58.5 L9.5,56.5 L14,54.5 Z" fill="#FDE047"/>
+  <path d="M87,22 L88.4,25.6 L92,27 L88.4,28.4 L87,32 L85.6,28.4 L82,27 L85.6,25.6 Z" fill="#A855F7"/>
 </svg>

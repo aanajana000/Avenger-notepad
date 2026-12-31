@@ -144,7 +144,7 @@ public final class RichTextHelper {
             for (TypefaceSpan s : spans) ed.removeSpan(s);
         } else {
             ed.setSpan(new TypefaceSpan("monospace"), range[0], range[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            ed.setSpan(new BackgroundColorSpan(0x283B82F6), range[0], range[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            ed.setSpan(new BackgroundColorSpan(0x288B5CF6), range[0], range[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
     }
 

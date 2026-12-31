@@ -14,8 +14,8 @@
         <com.google.android.material.appbar.AppBarLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/surface_toolbar"
-            app:elevation="2dp">
+            android:background="@color/surface_bg"
+            app:elevation="0dp">
 
             <com.google.android.material.appbar.MaterialToolbar
                 android:id="@+id/toolbar"
@@ -30,10 +30,13 @@
                 android:id="@+id/bulk_bar"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:background="@color/brand_secondary"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:layout_marginBottom="6dp"
+                android:background="@drawable/bg_tab_selected"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="12dp"
+                android:paddingStart="10dp"
                 android:paddingEnd="8dp"
                 android:visibility="gone">
 
@@ -75,71 +78,18 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingBottom="96dp">
+                android:paddingBottom="104dp">
 
-                <!-- Personalized Hero Greeting Card -->
-                <LinearLayout
-                    android:id="@+id/hero_greeting_card"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginEnd="14dp"
-                    android:background="@drawable/bg_hero_card"
-                    android:elevation="4dp"
-                    android:orientation="vertical"
-                    android:padding="18dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/tv_greeting"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Good Morning"
-                                android:textColor="@color/white"
-                                android:textSize="21sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/tv_hero_subtitle"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="3dp"
-                                android:text="Ready to capture ideas offline • v2.0.0"
-                                android:textColor="@color/blue_100"
-                                android:textSize="12.5sp" />
-                        </LinearLayout>
-
-                        <ImageView
-                            android:layout_width="46dp"
-                            android:layout_height="46dp"
-                            android:contentDescription="@string/app_name"
-                            android:src="@drawable/ic_app_logo" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <!-- Search Bar -->
+                <!-- Clean Search Pill -->
                 <LinearLayout
                     android:id="@+id/search_bar_card"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="46dp"
                     android:layout_marginStart="14dp"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="4dp"
                     android:layout_marginEnd="14dp"
-                    android:background="@drawable/bg_search_bar"
+                    android:background="@drawable/bg_glass_pill"
                     android:clickable="true"
-                    android:elevation="1dp"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                     android:gravity="center_vertical"
@@ -148,39 +98,32 @@
                     android:paddingEnd="14dp">
 
                     <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:layout_width="19dp"
+                        android:layout_height="19dp"
                         android:contentDescription="@string/action_search"
                         android:src="@drawable/ic_search"
-                        app:tint="@color/brand_secondary" />
+                        app:tint="@color/brand_primary" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:text="@string/hint_search"
                         android:textColor="@color/text_tertiary"
-                        android:textSize="14sp" />
+                        android:textSize="13.5sp" />
 
                     <TextView
-                        android:id="@+id/tv_stats_pill"
+                        android:id="@+id/tv_greeting_mini"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_pill_badge"
-                        android:paddingStart="10dp"
-                        android:paddingTop="3dp"
-                        android:paddingEnd="10dp"
-                        android:paddingBottom="3dp"
-                        android:text="0 notes"
-                        android:textColor="@color/brand_secondary"
-                        android:textSize="11sp"
+                        android:textColor="@color/brand_primary"
+                        android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- Quick Create Actions Bar -->
+                <!-- Clean Icon Filter Tiles (matching attached reference mockup!) -->
                 <HorizontalScrollView
-                    android:id="@+id/quick_actions_scroll"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
@@ -194,206 +137,41 @@
                         android:layout_height="wrap_content"
                         android:orientation="horizontal">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/qa_note"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="40dp"
-                            android:layout_marginEnd="8dp"
-                            android:text="Note"
-                            android:textSize="12.5sp"
-                            app:cornerRadius="12dp"
-                            app:icon="@drawable/ic_edit"
-                            app:iconSize="16dp" />
+                        <LinearLayout android:id="@+id/tab_all" android:layout_width="76dp" android:layout_height="68dp" android:layout_marginEnd="10dp" android:background="@drawable/bg_tab_selected" android:clickable="true" android:focusable="true" android:gravity="center" android:orientation="vertical">
+                            <ImageView android:id="@+id/tab_all_icon" android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="All" android:src="@drawable/ic_note" app:tint="@color/white" />
+                            <TextView android:id="@+id/tab_all_lbl" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="All" android:textColor="@color/white" android:textSize="12sp" android:textStyle="bold" />
+                        </LinearLayout>
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/qa_checklist"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="40dp"
-                            android:layout_marginEnd="8dp"
-                            android:text="To-Do"
-                            android:textSize="12.5sp"
-                            app:cornerRadius="12dp"
-                            app:icon="@drawable/ic_checklist"
-                            app:iconSize="16dp" />
+                        <LinearLayout android:id="@+id/tab_recent" android:layout_width="76dp" android:layout_height="68dp" android:layout_marginEnd="10dp" android:background="@drawable/bg_tab_unselected" android:clickable="true" android:focusable="true" android:gravity="center" android:orientation="vertical">
+                            <ImageView android:id="@+id/tab_recent_icon" android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="Recent" android:src="@drawable/ic_history" app:tint="@color/text_primary" />
+                            <TextView android:id="@+id/tab_recent_lbl" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Recent" android:textColor="@color/text_primary" android:textSize="12sp" />
+                        </LinearLayout>
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/qa_template"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="40dp"
-                            android:layout_marginEnd="8dp"
-                            android:text="Templates"
-                            android:textSize="12.5sp"
-                            app:cornerRadius="12dp"
-                            app:icon="@drawable/ic_template"
-                            app:iconSize="16dp" />
+                        <LinearLayout android:id="@+id/tab_lists" android:layout_width="76dp" android:layout_height="68dp" android:layout_marginEnd="10dp" android:background="@drawable/bg_tab_unselected" android:clickable="true" android:focusable="true" android:gravity="center" android:orientation="vertical">
+                            <ImageView android:id="@+id/tab_lists_icon" android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="Lists" android:src="@drawable/ic_checklist" app:tint="@color/text_primary" />
+                            <TextView android:id="@+id/tab_lists_lbl" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Lists" android:textColor="@color/text_primary" android:textSize="12sp" />
+                        </LinearLayout>
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/qa_calendar"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="40dp"
-                            android:layout_marginEnd="8dp"
-                            android:text="Calendar"
-                            android:textSize="12.5sp"
-                            app:cornerRadius="12dp"
-                            app:icon="@drawable/ic_calendar"
-                            app:iconSize="16dp" />
+                        <LinearLayout android:id="@+id/tab_pinned" android:layout_width="76dp" android:layout_height="68dp" android:layout_marginEnd="10dp" android:background="@drawable/bg_tab_unselected" android:clickable="true" android:focusable="true" android:gravity="center" android:orientation="vertical">
+                            <ImageView android:id="@+id/tab_pinned_icon" android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="Pinned" android:src="@drawable/ic_pin_outline" app:tint="@color/text_primary" />
+                            <TextView android:id="@+id/tab_pinned_lbl" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Pinned" android:textColor="@color/text_primary" android:textSize="12sp" />
+                        </LinearLayout>
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/qa_voice"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="40dp"
-                            android:layout_marginEnd="8dp"
-                            android:text="Voice"
-                            android:textSize="12.5sp"
-                            app:cornerRadius="12dp"
-                            app:icon="@drawable/ic_mic"
-                            app:iconSize="16dp" />
+                        <LinearLayout android:id="@+id/tab_favs" android:layout_width="76dp" android:layout_height="68dp" android:layout_marginEnd="10dp" android:background="@drawable/bg_tab_unselected" android:clickable="true" android:focusable="true" android:gravity="center" android:orientation="vertical">
+                            <ImageView android:id="@+id/tab_favs_icon" android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="Favorites" android:src="@drawable/ic_star_outline" app:tint="@color/text_primary" />
+                            <TextView android:id="@+id/tab_favs_lbl" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Favorites" android:textColor="@color/text_primary" android:textSize="12sp" />
+                        </LinearLayout>
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/qa_camera"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="40dp"
-                            android:text="Camera"
-                            android:textSize="12.5sp"
-                            app:cornerRadius="12dp"
-                            app:icon="@drawable/ic_camera"
-                            app:iconSize="16dp" />
+                        <LinearLayout android:id="@+id/tab_journal" android:layout_width="76dp" android:layout_height="68dp" android:layout_marginEnd="10dp" android:background="@drawable/bg_tab_unselected" android:clickable="true" android:focusable="true" android:gravity="center" android:orientation="vertical">
+                            <ImageView android:id="@+id/tab_journal_icon" android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="Journal" android:src="@drawable/ic_calendar" app:tint="@color/text_primary" />
+                            <TextView android:id="@+id/tab_journal_lbl" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Journal" android:textColor="@color/text_primary" android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <LinearLayout android:id="@+id/tab_locked" android:layout_width="76dp" android:layout_height="68dp" android:background="@drawable/bg_tab_unselected" android:clickable="true" android:focusable="true" android:gravity="center" android:orientation="vertical">
+                            <ImageView android:id="@+id/tab_locked_icon" android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="Locked" android:src="@drawable/ic_lock" app:tint="@color/text_primary" />
+                            <TextView android:id="@+id/tab_locked_lbl" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Locked" android:textColor="@color/text_primary" android:textSize="12sp" />
+                        </LinearLayout>
                     </LinearLayout>
-                </HorizontalScrollView>
-
-                <!-- Statistics Strip -->
-                <HorizontalScrollView
-                    android:id="@+id/stats_scroll"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:clipToPadding="false"
-                    android:paddingStart="14dp"
-                    android:paddingEnd="14dp"
-                    android:scrollbars="none">
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.card.MaterialCardView
-                            android:id="@+id/stat_card_all"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="8dp"
-                            app:cardBackgroundColor="@color/surface_card"
-                            app:cardCornerRadius="14dp"
-                            app:cardElevation="1dp">
-                            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:padding="11dp" android:minWidth="74dp">
-                                <TextView android:id="@+id/tv_stat_total" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/brand_secondary" android:textSize="18sp" android:textStyle="bold" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Notes" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                            </LinearLayout>
-                        </com.google.android.material.card.MaterialCardView>
-
-                        <com.google.android.material.card.MaterialCardView
-                            android:id="@+id/stat_card_pinned"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="8dp"
-                            app:cardBackgroundColor="@color/surface_card"
-                            app:cardCornerRadius="14dp"
-                            app:cardElevation="1dp">
-                            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:padding="11dp" android:minWidth="74dp">
-                                <TextView android:id="@+id/tv_stat_pinned" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/status_info" android:textSize="18sp" android:textStyle="bold" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pinned" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                            </LinearLayout>
-                        </com.google.android.material.card.MaterialCardView>
-
-                        <com.google.android.material.card.MaterialCardView
-                            android:id="@+id/stat_card_fav"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="8dp"
-                            app:cardBackgroundColor="@color/surface_card"
-                            app:cardCornerRadius="14dp"
-                            app:cardElevation="1dp">
-                            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:padding="11dp" android:minWidth="74dp">
-                                <TextView android:id="@+id/tv_stat_fav" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/status_gold" android:textSize="18sp" android:textStyle="bold" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Favorites" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                            </LinearLayout>
-                        </com.google.android.material.card.MaterialCardView>
-
-                        <com.google.android.material.card.MaterialCardView
-                            android:id="@+id/stat_card_folders"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="8dp"
-                            app:cardBackgroundColor="@color/surface_card"
-                            app:cardCornerRadius="14dp"
-                            app:cardElevation="1dp">
-                            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:padding="11dp" android:minWidth="74dp">
-                                <TextView android:id="@+id/tv_stat_folders" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/accent_teal" android:textSize="18sp" android:textStyle="bold" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Folders" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                            </LinearLayout>
-                        </com.google.android.material.card.MaterialCardView>
-
-                        <com.google.android.material.card.MaterialCardView
-                            android:id="@+id/stat_card_journal"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="8dp"
-                            app:cardBackgroundColor="@color/surface_card"
-                            app:cardCornerRadius="14dp"
-                            app:cardElevation="1dp">
-                            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:padding="11dp" android:minWidth="74dp">
-                                <TextView android:id="@+id/tv_stat_tags" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/accent_violet" android:textSize="18sp" android:textStyle="bold" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tags" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                            </LinearLayout>
-                        </com.google.android.material.card.MaterialCardView>
-
-                        <com.google.android.material.card.MaterialCardView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            app:cardBackgroundColor="@color/surface_card"
-                            app:cardCornerRadius="14dp"
-                            app:cardElevation="1dp">
-                            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:padding="11dp" android:minWidth="74dp">
-                                <TextView android:id="@+id/tv_stat_words" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/status_success" android:textSize="18sp" android:textStyle="bold" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Words" android:textColor="@color/text_secondary" android:textSize="11sp" />
-                            </LinearLayout>
-                        </com.google.android.material.card.MaterialCardView>
-                    </LinearLayout>
-                </HorizontalScrollView>
-
-                <!-- Quick Filter Chips -->
-                <HorizontalScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:clipToPadding="false"
-                    android:paddingStart="14dp"
-                    android:paddingEnd="14dp"
-                    android:scrollbars="none">
-
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/chip_group_filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:selectionRequired="true"
-                        app:singleLine="true"
-                        app:singleSelection="true">
-
-                        <com.google.android.material.chip.Chip android:id="@+id/chip_all" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checked="true" android:text="All" app:chipBackgroundColor="@color/chip_bg_selector" />
-                        <com.google.android.material.chip.Chip android:id="@+id/chip_recent" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Recent" app:chipBackgroundColor="@color/chip_bg_selector" />
-                        <com.google.android.material.chip.Chip android:id="@+id/chip_pinned" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pinned" app:chipBackgroundColor="@color/chip_bg_selector" />
-                        <com.google.android.material.chip.Chip android:id="@+id/chip_favorites" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Favorites" app:chipBackgroundColor="@color/chip_bg_selector" />
-                        <com.google.android.material.chip.Chip android:id="@+id/chip_journal" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Journal" app:chipBackgroundColor="@color/chip_bg_selector" />
-                        <com.google.android.material.chip.Chip android:id="@+id/chip_checklists" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Checklists" app:chipBackgroundColor="@color/chip_bg_selector" />
-                        <com.google.android.material.chip.Chip android:id="@+id/chip_voice" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Voice" app:chipBackgroundColor="@color/chip_bg_selector" />
-                        <com.google.android.material.chip.Chip android:id="@+id/chip_locked" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Locked" app:chipBackgroundColor="@color/chip_bg_selector" />
-                    </com.google.android.material.chip.ChipGroup>
                 </HorizontalScrollView>
 
                 <!-- Active Context Banner -->
@@ -402,7 +180,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="14dp"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="10dp"
                     android:layout_marginEnd="14dp"
                     android:background="@drawable/bg_pill_badge"
                     android:gravity="center_vertical"
@@ -418,7 +196,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:textColor="@color/brand_secondary"
+                        android:textColor="@color/brand_primary"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -434,14 +212,46 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
+                <!-- Section Header: My Notes (N) + List/Grid toggle -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginEnd="14dp"
+                    android:layout_marginBottom="4dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_notes_heading"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="My Notes (0)"
+                        android:textColor="@color/text_primary"
+                        android:textSize="16.5sp"
+                        android:textStyle="bold" />
+
+                    <ImageButton
+                        android:id="@+id/btn_toggle_view_inline"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_glass_pill"
+                        android:contentDescription="Toggle list or grid view"
+                        android:padding="7dp"
+                        android:src="@drawable/ic_grid"
+                        app:tint="@color/brand_primary" />
+                </LinearLayout>
+
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rv_notes"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:nestedScrollingEnabled="false"
-                    android:paddingStart="10dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="10dp" />
+                    android:paddingStart="8dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="8dp" />
 
                 <LinearLayout
                     android:id="@+id/empty_state"
@@ -449,22 +259,28 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:padding="36dp"
+                    android:padding="40dp"
                     android:visibility="gone">
 
-                    <ImageView
-                        android:id="@+id/iv_empty_icon"
-                        android:layout_width="64dp"
-                        android:layout_height="64dp"
-                        android:contentDescription="Empty"
-                        android:src="@drawable/ic_note"
-                        app:tint="@color/text_tertiary" />
+                    <FrameLayout
+                        android:layout_width="84dp"
+                        android:layout_height="84dp"
+                        android:background="@drawable/bg_icon_badge_lavender">
+                        <ImageView
+                            android:id="@+id/iv_empty_icon"
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="Empty"
+                            android:src="@drawable/ic_note"
+                            app:tint="@color/brand_primary" />
+                    </FrameLayout>
 
                     <TextView
                         android:id="@+id/tv_empty_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
+                        android:layout_marginTop="16dp"
                         android:text="@string/empty_notes_title"
                         android:textColor="@color/text_primary"
                         android:textSize="18sp"
@@ -479,37 +295,80 @@
                         android:text="@string/empty_notes_desc"
                         android:textColor="@color/text_secondary"
                         android:textSize="14sp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_empty_create"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="18dp"
-                        android:text="@string/action_new_note"
-                        app:backgroundTint="@color/brand_secondary"
-                        app:cornerRadius="12dp"
-                        app:icon="@drawable/ic_add" />
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
-        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-            android:id="@+id/fab_create"
+        <!-- Dim backdrop when Plus (+) FAB menu is open -->
+        <View
+            android:id="@+id/fab_backdrop"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#441E1338"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone" />
+
+        <!-- Selective Liquid Glass 5-Item Action Menu (New Note, Quick Note, Checklist, Voice Note, Import File) -->
+        <LinearLayout
+            android:id="@+id/fab_menu"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
+            android:layout_marginEnd="18dp"
+            android:layout_marginBottom="92dp"
+            android:background="@drawable/bg_glass_toolbar"
+            android:elevation="10dp"
+            android:orientation="vertical"
+            android:padding="10dp"
+            android:visibility="gone">
+
+            <LinearLayout android:id="@+id/fab_opt_new_note" android:layout_width="184dp" android:layout_height="44dp" android:background="?attr/selectableItemBackground" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="12dp" android:paddingEnd="12dp">
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:contentDescription="New Note" android:src="@drawable/ic_note" app:tint="@color/brand_primary" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="New Note" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/fab_opt_quick_note" android:layout_width="184dp" android:layout_height="44dp" android:background="?attr/selectableItemBackground" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="12dp" android:paddingEnd="12dp">
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:contentDescription="Quick Note" android:src="@drawable/ic_edit" app:tint="@color/purple_600" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="Quick Note" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/fab_opt_checklist" android:layout_width="184dp" android:layout_height="44dp" android:background="?attr/selectableItemBackground" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="12dp" android:paddingEnd="12dp">
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:contentDescription="Checklist" android:src="@drawable/ic_checklist" app:tint="@color/accent_indigo" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="Checklist" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/fab_opt_voice" android:layout_width="184dp" android:layout_height="44dp" android:background="?attr/selectableItemBackground" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="12dp" android:paddingEnd="12dp">
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:contentDescription="Voice Note" android:src="@drawable/ic_mic" app:tint="@color/accent_teal" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="Voice Note" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/fab_opt_import" android:layout_width="184dp" android:layout_height="44dp" android:background="?attr/selectableItemBackground" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="12dp" android:paddingEnd="12dp">
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:contentDescription="Import File" android:src="@drawable/ic_import" app:tint="@color/accent_rose" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="Import File" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- One Prominent Liquid Glass Purple Plus (+) FAB -->
+        <ImageButton
+            android:id="@+id/fab_create"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_gravity="bottom|end"
             android:layout_margin="@dimen/fab_margin"
-            android:text="@string/action_new_note"
-            android:textColor="@color/white"
-            app:backgroundTint="@color/brand_secondary"
-            app:icon="@drawable/ic_add"
-            app:iconTint="@color/white" />
+            android:background="@drawable/bg_fab_purple"
+            android:contentDescription="Create note actions"
+            android:elevation="8dp"
+            android:padding="15dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_add"
+            app:tint="@color/white" />
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/nav_view"
-        android:layout_width="294dp"
+        android:layout_width="292dp"
         android:layout_height="match_parent"
         android:layout_gravity="start"
         android:background="@color/surface_card"

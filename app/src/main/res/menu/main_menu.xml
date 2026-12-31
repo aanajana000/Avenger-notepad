@@ -5,19 +5,19 @@
         android:id="@+id/action_search"
         android:icon="@drawable/ic_search"
         android:title="@string/action_search"
-        app:iconTint="@color/white"
+        app:iconTint="@color/text_primary"
         app:showAsAction="always" />
     <item
-        android:id="@+id/action_toggle_view"
-        android:icon="@drawable/ic_grid"
-        android:title="Toggle View"
-        app:iconTint="@color/white"
+        android:id="@+id/action_reminders"
+        android:icon="@drawable/ic_alarm"
+        android:title="Reminders"
+        app:iconTint="@color/text_primary"
         app:showAsAction="always" />
     <item
         android:id="@+id/action_sort"
         android:icon="@drawable/ic_sort"
         android:title="@string/action_sort"
-        app:iconTint="@color/white"
+        app:iconTint="@color/text_primary"
         app:showAsAction="ifRoom">
         <menu>
             <item android:id="@+id/sort_updated" android:title="@string/sort_updated" />

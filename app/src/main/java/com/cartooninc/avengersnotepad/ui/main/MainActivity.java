@@ -6,6 +6,8 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -15,6 +17,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -28,7 +31,6 @@ import com.cartooninc.avengersnotepad.data.SettingsManager;
 import com.cartooninc.avengersnotepad.model.Folder;
 import com.cartooninc.avengersnotepad.model.Note;
 import com.cartooninc.avengersnotepad.model.NoteColorPalette;
-import com.cartooninc.avengersnotepad.model.NoteStats;
 import com.cartooninc.avengersnotepad.model.SortOption;
 import com.cartooninc.avengersnotepad.ui.calendar.CalendarNotesActivity;
 import com.cartooninc.avengersnotepad.ui.editor.NoteEditorActivity;
@@ -41,18 +43,17 @@ import com.cartooninc.avengersnotepad.ui.settings.SettingsActivity;
 import com.cartooninc.avengersnotepad.ui.templates.TemplatesActivity;
 import com.cartooninc.avengersnotepad.ui.todo.TodoActivity;
 import com.cartooninc.avengersnotepad.ui.voice.VoiceNotesActivity;
+import com.cartooninc.avengersnotepad.util.AnimationHelper;
 import com.cartooninc.avengersnotepad.util.ExportImportManager;
+import com.cartooninc.avengersnotepad.util.FileUtils;
 import com.cartooninc.avengersnotepad.util.SecurityManager;
 import com.cartooninc.avengersnotepad.util.ThemeHelper;
 import com.google.android.material.appbar.MaterialToolbar;
-import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.navigation.NavigationView;
 
 import java.io.File;
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 public class MainActivity extends AppCompatActivity implements NoteAdapter.Listener {
@@ -64,10 +65,9 @@ public class MainActivity extends AppCompatActivity implements NoteAdapter.Liste
     private DrawerLayout drawerLayout;
     private MaterialToolbar toolbar;
     private RecyclerView rvNotes;
-    private View heroCard, quickActionsScroll, statsScroll, emptyState, contextBanner, bulkBar;
-    private TextView tvGreeting, tvHeroSubtitle, tvEmptyTitle, tvEmptyDesc, tvContextLabel, tvStatsPill, tvBulkCount;
-    private TextView tvStatTotal, tvStatPinned, tvStatFav, tvStatFolders, tvStatTags, tvStatWords;
-    private ChipGroup chipGroup;
+    private View emptyState, contextBanner, bulkBar, fabMenu, fabBackdrop;
+    private ImageButton fabCreate, btnToggleViewInline;
+    private TextView tvNotesHeading, tvGreetingMini, tvEmptyTitle, tvEmptyDesc, tvContextLabel, tvBulkCount;
     private Menu toolbarMenu;
 
     private NoteRepository repo;
@@ -79,7 +79,14 @@ public class MainActivity extends AppCompatActivity implements NoteAdapter.Liste
     private Long filterFolderId = null;
     private Long filterCategoryId = null;
     private String contextLabelText = "";
+    private boolean fabMenuOpen = false;
     private Note pendingUnlockNote = null;
+
+    private int[] tabIds = {R.id.tab_all, R.id.tab_recent, R.id.tab_lists, R.id.tab_pinned, R.id.tab_favs, R.id.tab_journal, R.id.tab_locked};
+    private int[] tabIconIds = {R.id.tab_all_icon, R.id.tab_recent_icon, R.id.tab_lists_icon, R.id.tab_pinned_icon, R.id.tab_favs_icon, R.id.tab_journal_icon, R.id.tab_locked_icon};
+    private int[] tabLblIds = {R.id.tab_all_lbl, R.id.tab_recent_lbl, R.id.tab_lists_lbl, R.id.tab_pinned_lbl, R.id.tab_favs_lbl, R.id.tab_journal_lbl, R.id.tab_locked_lbl};
+    private int[] tabFilters = {NoteRepository.FILTER_ALL, NoteRepository.FILTER_RECENT_OPENED, NoteRepository.FILTER_CHECKLISTS,
+            NoteRepository.FILTER_PINNED, NoteRepository.FILTER_FAVORITES, NoteRepository.FILTER_JOURNAL, NoteRepository.FILTER_LOCKED};
 
     private final ActivityResultLauncher<Intent> unlockNoteLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
@@ -88,6 +95,15 @@ public class MainActivity extends AppCompatActivity implements NoteAdapter.Liste
                     openEditor(pendingUnlockNote.getId(), false, false, false);
                 }
                 pendingUnlockNote = null;
+            }
+    );
+
+    private final ActivityResultLauncher<Intent> importFileLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null && result.getData().getData() != null) {
+                    importPickedFile(result.getData().getData());
+                }
             }
     );
 
@@ -106,6 +122,7 @@ public class MainActivity extends AppCompatActivity implements NoteAdapter.Liste
         handleIncomingFilterIntent(getIntent());
         setupRecycler();
         setupListeners();
+        AnimationHelper.popIn(fabCreate);
     }
 
     @Override
@@ -128,28 +145,21 @@ public class MainActivity extends AppCompatActivity implements NoteAdapter.Liste
         toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
-        heroCard = findViewById(R.id.hero_greeting_card);
-        tvGreeting = findViewById(R.id.tv_greeting);
-        tvHeroSubtitle = findViewById(R.id.tv_hero_subtitle);
-        quickActionsScroll = findViewById(R.id.quick_actions_scroll);
-        statsScroll = findViewById(R.id.stats_scroll);
         bulkBar = findViewById(R.id.bulk_bar);
         tvBulkCount = findViewById(R.id.tv_bulk_count);
+        fabMenu = findViewById(R.id.fab_menu);
+        fabBackdrop = findViewById(R.id.fab_backdrop);
+        fabCreate = findViewById(R.id.fab_create);
+        btnToggleViewInline = findViewById(R.id.btn_toggle_view_inline);
 
         rvNotes = findViewById(R.id.rv_notes);
         emptyState = findViewById(R.id.empty_state);
+        tvNotesHeading = findViewById(R.id.tv_notes_heading);
+        tvGreetingMini = findViewById(R.id.tv_greeting_mini);
         tvEmptyTitle = findViewById(R.id.tv_empty_title);
         tvEmptyDesc = findViewById(R.id.tv_empty_desc);
         contextBanner = findViewById(R.id.context_banner);
         tvContextLabel = findViewById(R.id.tv_context_label);
-        tvStatsPill = findViewById(R.id.tv_stats_pill);
-        tvStatTotal = findViewById(R.id.tv_stat_total);
-        tvStatPinned = findViewById(R.id.tv_stat_pinned);
-        tvStatFav = findViewById(R.id.tv_stat_fav);
-        tvStatFolders = findViewById(R.id.tv_stat_folders);
-        tvStatTags = findViewById(R.id.tv_stat_tags);
-        tvStatWords = findViewById(R.id.tv_stat_words);
-        chipGroup = findViewById(R.id.chip_group_filter);
     }
 
     private void handleIncomingFilterIntent(Intent intent) {
@@ -174,18 +184,13 @@ public class MainActivity extends AppCompatActivity implements NoteAdapter.Liste
     }
 
     private void applyLayoutManager() {
-        if (SettingsManager.VIEW_GRID.equals(settings.getViewMode())) {
+        boolean isGrid = SettingsManager.VIEW_GRID.equals(settings.getViewMode());
+        if (isGrid) {
             rvNotes.setLayoutManager(new StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL));
         } else {
             rvNotes.setLayoutManager(new LinearLayoutManager(this));
         }
-        if (toolbarMenu != null) {
-            MenuItem toggle = toolbarMenu.findItem(R.id.action_toggle_view);
-            if (toggle != null) {
-                toggle.setIcon(SettingsManager.VIEW_GRID.equals(settings.getViewMode())
-                        ? R.drawable.ic_list : R.drawable.ic_grid);
-            }
-        }
+        btnToggleViewInline.setImageResource(isGrid ? R.drawable.ic_list : R.drawable.ic_grid);
     }
 
     private void setupListeners() {
@@ -227,44 +232,144 @@ public class MainActivity extends AppCompatActivity implements NoteAdapter.Liste
 
         findViewById(R.id.search_bar_card).setOnClickListener(v -> startActivity(new Intent(this, SearchActivity.class)));
 
-        // Quick Actions Bar
-        findViewById(R.id.qa_note).setOnClickListener(v -> openEditor(-1, false, false, false));
-        findViewById(R.id.qa_checklist).setOnClickListener(v -> openEditor(-1, true, false, false));
-        findViewById(R.id.qa_template).setOnClickListener(v -> startActivity(new Intent(this, TemplatesActivity.class)));
-        findViewById(R.id.qa_calendar).setOnClickListener(v -> startActivity(new Intent(this, CalendarNotesActivity.class)));
-        findViewById(R.id.qa_voice).setOnClickListener(v -> openEditor(-1, false, true, false));
-        findViewById(R.id.qa_camera).setOnClickListener(v -> openEditor(-1, false, false, true));
+        btnToggleViewInline.setOnClickListener(v -> {
+            AnimationHelper.pulseTap(v);
+            settings.setViewMode(SettingsManager.VIEW_GRID.equals(settings.getViewMode())
+                    ? SettingsManager.VIEW_LIST : SettingsManager.VIEW_GRID);
+            applyLayoutManager();
+        });
 
-        // Stats Cards
-        findViewById(R.id.stat_card_all).setOnClickListener(v -> { currentFilter = NoteRepository.FILTER_ALL; clearSubFilter(); });
-        findViewById(R.id.stat_card_pinned).setOnClickListener(v -> { currentFilter = NoteRepository.FILTER_PINNED; clearSubFilter(); });
-        findViewById(R.id.stat_card_fav).setOnClickListener(v -> { currentFilter = NoteRepository.FILTER_FAVORITES; clearSubFilter(); });
-        findViewById(R.id.stat_card_folders).setOnClickListener(v -> startActivity(new Intent(this, FoldersActivity.class)));
-        findViewById(R.id.stat_card_journal).setOnClickListener(v -> startActivity(new Intent(this, SearchActivity.class)));
+        // Icon Filter Tiles
+        for (int i = 0; i < tabIds.length; i++) {
+            final int filter = tabFilters[i];
+            findViewById(tabIds[i]).setOnClickListener(v -> {
+                AnimationHelper.pulseTap(v);
+                currentFilter = filter;
+                filterFolderId = null;
+                filterCategoryId = null;
+                contextLabelText = "";
+                loadData();
+            });
+        }
 
         findViewById(R.id.btn_clear_context).setOnClickListener(v -> {
             currentFilter = NoteRepository.FILTER_ALL;
-            clearSubFilter();
-        });
-
-        chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) return;
-            int id = checkedIds.get(0);
-            if (id == R.id.chip_all) currentFilter = NoteRepository.FILTER_ALL;
-            else if (id == R.id.chip_recent) currentFilter = NoteRepository.FILTER_RECENT_OPENED;
-            else if (id == R.id.chip_pinned) currentFilter = NoteRepository.FILTER_PINNED;
-            else if (id == R.id.chip_favorites) currentFilter = NoteRepository.FILTER_FAVORITES;
-            else if (id == R.id.chip_journal) currentFilter = NoteRepository.FILTER_JOURNAL;
-            else if (id == R.id.chip_checklists) currentFilter = NoteRepository.FILTER_CHECKLISTS;
-            else if (id == R.id.chip_voice) currentFilter = NoteRepository.FILTER_VOICE;
-            else if (id == R.id.chip_locked) currentFilter = NoteRepository.FILTER_LOCKED;
+            filterFolderId = null;
+            filterCategoryId = null;
+            contextLabelText = "";
             loadData();
         });
 
-        findViewById(R.id.fab_create).setOnClickListener(v -> openEditor(-1, false, false, false));
-        findViewById(R.id.btn_empty_create).setOnClickListener(v -> openEditor(-1, false, false, false));
+        // Single prominent Plus (+) FAB -> 5-item Liquid Glass action menu
+        fabCreate.setOnClickListener(v -> toggleFabMenu());
+        fabBackdrop.setOnClickListener(v -> closeFabMenu());
+
+        findViewById(R.id.fab_opt_new_note).setOnClickListener(v -> {
+            closeFabMenu();
+            openEditor(-1, false, false, false);
+        });
+        findViewById(R.id.fab_opt_quick_note).setOnClickListener(v -> {
+            closeFabMenu();
+            Intent i = new Intent(this, NoteEditorActivity.class);
+            i.putExtra(NoteEditorActivity.EXTRA_TEMPLATE_COLOR, "violet");
+            startActivity(i);
+        });
+        findViewById(R.id.fab_opt_checklist).setOnClickListener(v -> {
+            closeFabMenu();
+            openEditor(-1, true, false, false);
+        });
+        findViewById(R.id.fab_opt_voice).setOnClickListener(v -> {
+            closeFabMenu();
+            openEditor(-1, false, true, false);
+        });
+        findViewById(R.id.fab_opt_import).setOnClickListener(v -> {
+            closeFabMenu();
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("*/*");
+            importFileLauncher.launch(i);
+        });
 
         setupBulkBar();
+    }
+
+    private void toggleFabMenu() {
+        if (fabMenuOpen) closeFabMenu();
+        else {
+            fabMenuOpen = true;
+            fabBackdrop.setVisibility(View.VISIBLE);
+            AnimationHelper.popIn(fabMenu);
+            AnimationHelper.rotateView(fabCreate, 45f);
+        }
+    }
+
+    private void closeFabMenu() {
+        if (!fabMenuOpen) return;
+        fabMenuOpen = false;
+        fabBackdrop.setVisibility(View.GONE);
+        AnimationHelper.popOut(fabMenu, null);
+        AnimationHelper.rotateView(fabCreate, 0f);
+    }
+
+    private void importPickedFile(Uri uri) {
+        try {
+            String name = FileUtils.getDisplayName(this, uri);
+            String lower = name.toLowerCase();
+            if (lower.endsWith(".json")) {
+                String raw = FileUtils.readTextFromUri(this, uri);
+                ExportImportManager.RestoreResult res = ExportImportManager.restoreFromBackupJson(repo, raw, true);
+                new AlertDialog.Builder(this)
+                        .setTitle("Backup Import Complete")
+                        .setMessage("Imported: " + res.imported + "\nSkipped duplicates: " + res.skippedDuplicates + "\nFailed: " + res.failed)
+                        .setPositiveButton("OK", null).show();
+                loadData();
+            } else if (lower.endsWith(".txt") || lower.endsWith(".md")) {
+                String text = FileUtils.readTextFromUri(this, uri);
+                Note n = new Note();
+                n.setTitle(name.replaceFirst("\\.[^.]+$", ""));
+                n.setContent(text);
+                n.setContentHtml(text.replace("\n", "<br>"));
+                long id = repo.saveNote(n, false, "import");
+                loadData();
+                openEditor(id, false, false, false);
+            } else {
+                // Attach binary file (PDF/Image/DOCX) safely to a new note
+                try { getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION); }
+                catch (Exception ignored) {}
+                Note n = new Note();
+                n.setTitle(name);
+                n.setContent("Imported file attachment: " + name);
+                n.setContentHtml("Imported file attachment: " + name);
+                long id = repo.saveNote(n, false, "import");
+                com.cartooninc.avengersnotepad.model.Attachment att = new com.cartooninc.avengersnotepad.model.Attachment();
+                att.setNoteId(id);
+                att.setDisplayName(name);
+                att.setUriOrPath(uri.toString());
+                String mime = FileUtils.getMimeType(this, uri, name);
+                att.setMimeType(mime);
+                att.setFileSize(FileUtils.getFileSize(this, uri));
+                att.setType(FileUtils.resolveAttachmentType(mime, name));
+                repo.saveAttachment(att);
+                loadData();
+                openEditor(id, false, false, false);
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, "Could not import file: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void updateTabSelection() {
+        for (int i = 0; i < tabIds.length; i++) {
+            boolean selected = (tabFilters[i] == currentFilter) && filterFolderId == null && filterCategoryId == null;
+            View tile = findViewById(tabIds[i]);
+            ImageView icon = findViewById(tabIconIds[i]);
+            TextView lbl = findViewById(tabLblIds[i]);
+            tile.setBackgroundResource(selected ? R.drawable.bg_tab_selected : R.drawable.bg_tab_unselected);
+            int fg = ContextCompat.getColor(this, selected ? R.color.white : R.color.text_primary);
+            icon.setColorFilter(fg);
+            lbl.setTextColor(fg);
+            lbl.setTypeface(null, selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        }
     }
 
     private void setupBulkBar() {
@@ -356,36 +461,13 @@ public class MainActivity extends AppCompatActivity implements NoteAdapter.Liste
         }
     }
 
-    private void clearSubFilter() {
-        filterFolderId = null;
-        filterCategoryId = null;
-        contextLabelText = "";
-        loadData();
-    }
-
-    private void updateGreeting() {
-        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-        String salutation = hour < 12 ? "Good Morning" : (hour < 17 ? "Good Afternoon" : "Good Evening");
-        String name = settings.getUserDisplayName();
-        tvGreeting.setText(name.isEmpty() ? salutation : salutation + ", " + name);
-        String today = new SimpleDateFormat("EEEE, MMM d", Locale.getDefault()).format(Calendar.getInstance().getTime());
-        tvHeroSubtitle.setText(today + " • Offline • Avengers Notepad 2.0");
-    }
-
     private void loadData() {
-        heroCard.setVisibility(settings.isShowGreeting() ? View.VISIBLE : View.GONE);
-        quickActionsScroll.setVisibility(settings.isShowQuickActions() ? View.VISIBLE : View.GONE);
-        statsScroll.setVisibility(settings.isShowStats() ? View.VISIBLE : View.GONE);
-        updateGreeting();
+        updateTabSelection();
 
-        NoteStats stats = repo.getStats();
-        tvStatTotal.setText(String.valueOf(stats.totalActive));
-        tvStatPinned.setText(String.valueOf(stats.pinned));
-        tvStatFav.setText(String.valueOf(stats.favorites));
-        tvStatFolders.setText(String.valueOf(stats.folders));
-        tvStatTags.setText(String.valueOf(stats.tags));
-        tvStatWords.setText(String.valueOf(stats.totalWords));
-        tvStatsPill.setText(stats.totalActive + (stats.totalActive == 1 ? " note" : " notes"));
+        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        String name = settings.getUserDisplayName();
+        if (!name.isEmpty()) tvGreetingMini.setText("Hi, " + name);
+        else tvGreetingMini.setText(hour < 12 ? "Morning" : (hour < 17 ? "Afternoon" : "Evening"));
 
         String title;
         switch (currentFilter) {
@@ -418,16 +500,17 @@ public class MainActivity extends AppCompatActivity implements NoteAdapter.Liste
         adapter.setPreferences(settings.isHideLockedPreview(), settings.isHighContrastCards());
         List<Note> list = repo.getNotes(currentFilter, settings.getSortOption(), filterFolderId, filterCategoryId);
         adapter.setItems(list);
+        tvNotesHeading.setText("My Notes (" + list.size() + ")");
 
         if (list.isEmpty()) {
             emptyState.setVisibility(View.VISIBLE);
             rvNotes.setVisibility(View.GONE);
             switch (currentFilter) {
-                case NoteRepository.FILTER_PINNED: tvEmptyTitle.setText(R.string.empty_pinned_title); tvEmptyDesc.setText("Long-press any note or tap Pin in the editor."); break;
+                case NoteRepository.FILTER_PINNED: tvEmptyTitle.setText(R.string.empty_pinned_title); tvEmptyDesc.setText("Pin important notes to keep them on top."); break;
                 case NoteRepository.FILTER_FAVORITES: tvEmptyTitle.setText(R.string.empty_favorites_title); tvEmptyDesc.setText("Star notes you revisit often."); break;
-                case NoteRepository.FILTER_ARCHIVE: tvEmptyTitle.setText(R.string.empty_archive_title); tvEmptyDesc.setText("Archived notes appear safely here."); break;
+                case NoteRepository.FILTER_ARCHIVE: tvEmptyTitle.setText(R.string.empty_archive_title); tvEmptyDesc.setText("Archived notes stay safely here."); break;
                 case NoteRepository.FILTER_TRASH: tvEmptyTitle.setText(R.string.empty_trash_title); tvEmptyDesc.setText("Deleted notes wait here until restored or emptied."); break;
-                default: tvEmptyTitle.setText(R.string.empty_notes_title); tvEmptyDesc.setText(R.string.empty_notes_desc); break;
+                default: tvEmptyTitle.setText(R.string.empty_notes_title); tvEmptyDesc.setText("Tap the + button to create a note, checklist, voice memo, or import a file."); break;
             }
         } else {
             emptyState.setVisibility(View.GONE);
@@ -558,7 +641,6 @@ public class MainActivity extends AppCompatActivity implements NoteAdapter.Liste
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.main_menu, menu);
         toolbarMenu = menu;
-        applyLayoutManager();
         MenuItem emptyTrash = menu.findItem(R.id.action_empty_trash);
         if (emptyTrash != null) emptyTrash.setVisible(currentFilter == NoteRepository.FILTER_TRASH);
         return true;
@@ -568,11 +650,7 @@ public class MainActivity extends AppCompatActivity implements NoteAdapter.Liste
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
         if (id == R.id.action_search) startActivity(new Intent(this, SearchActivity.class));
-        else if (id == R.id.action_toggle_view) {
-            settings.setViewMode(SettingsManager.VIEW_GRID.equals(settings.getViewMode())
-                    ? SettingsManager.VIEW_LIST : SettingsManager.VIEW_GRID);
-            applyLayoutManager();
-        }
+        else if (id == R.id.action_reminders) startActivity(new Intent(this, RemindersActivity.class));
         else if (id == R.id.sort_updated) { settings.setSortOption(SortOption.UPDATED_DESC); loadData(); }
         else if (id == R.id.sort_created) { settings.setSortOption(SortOption.CREATED_DESC); loadData(); }
         else if (id == R.id.sort_alpha) { settings.setSortOption(SortOption.ALPHA_ASC); loadData(); }
@@ -594,7 +672,8 @@ public class MainActivity extends AppCompatActivity implements NoteAdapter.Liste
 
     @Override
     public void onBackPressed() {
-        if (adapter.isSelectionMode()) { exitSelectionMode(); }
+        if (fabMenuOpen) { closeFabMenu(); }
+        else if (adapter.isSelectionMode()) { exitSelectionMode(); }
         else if (drawerLayout.isDrawerOpen(GravityCompat.START)) { drawerLayout.closeDrawer(GravityCompat.START); }
         else { super.onBackPressed(); }
     }

@@ -51,8 +51,8 @@ public class FoldersActivity extends AppCompatActivity {
     private final List<Folder> folders = new ArrayList<>();
     private final List<Category> categories = new ArrayList<>();
 
-    private static final String[] COLOR_HEXES = {"#2563EB", "#0284C7", "#0D9488", "#059669", "#4F46E5", "#D97706", "#DC2626", "#7C3AED"};
-    private static final String[] COLOR_NAMES = {"Blue", "Sky", "Teal", "Emerald", "Indigo", "Amber", "Crimson", "Violet"};
+    private static final String[] COLOR_HEXES = {"#7C3AED", "#EC4899", "#8B5CF6", "#F59E0B", "#10B981", "#6366F1", "#0D9488", "#DC2626"};
+    private static final String[] COLOR_NAMES = {"Purple", "Pink", "Lavender", "Amber", "Mint", "Indigo", "Teal", "Crimson"};
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,7 +66,7 @@ public class FoldersActivity extends AppCompatActivity {
         toolbar.setNavigationOnClickListener(v -> finish());
 
         rvItems = findViewById(R.id.rv_items);
-        rvItems.setLayoutManager(new LinearLayoutManager(this));
+        rvItems.setLayoutManager(new androidx.recyclerview.widget.GridLayoutManager(this, 2));
         tvEmpty = findViewById(R.id.tv_empty);
         etSearch = findViewById(R.id.et_folder_search);
         searchRow = findViewById(R.id.search_folder_row);

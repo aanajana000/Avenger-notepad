@@ -534,11 +534,11 @@ public class NoteEditorActivity extends AppCompatActivity {
 
     private void showTextColorDialog(boolean highlight) {
         String[] names = highlight
-                ? new String[]{"Yellow Highlight", "Blue Highlight", "Green Highlight", "Pink Highlight", "Clear Highlight"}
-                : new String[]{"Blue", "Navy", "Red", "Green", "Amber", "Purple", "Slate", "Clear Color"};
+                ? new String[]{"Yellow Highlight", "Lavender Highlight", "Green Highlight", "Pink Highlight", "Clear Highlight"}
+                : new String[]{"Purple", "Deep Plum", "Red", "Green", "Amber", "Purple", "Slate", "Clear Color"};
         int[] colors = highlight
-                ? new int[]{0x77FDE047, 0x6660A5FA, 0x6634D399, 0x66FB7185, 0}
-                : new int[]{0xFF2563EB, 0xFF0D1B2A, 0xFFDC2626, 0xFF059669, 0xFFD97706, 0xFF7C3AED, 0xFF475569, 0};
+                ? new int[]{0x77FDE047, 0x66C4B5FD, 0x6634D399, 0x66FB7185, 0}
+                : new int[]{0xFF7C3AED, 0xFF1E1338, 0xFFDC2626, 0xFF059669, 0xFFD97706, 0xFF7C3AED, 0xFF475569, 0};
         new AlertDialog.Builder(this)
                 .setTitle(highlight ? "Highlight Color" : "Text Color")
                 .setItems(names, (d, which) -> {

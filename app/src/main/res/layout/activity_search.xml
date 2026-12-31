@@ -22,7 +22,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Back"
             android:src="@drawable/ic_back"
-            app:tint="@color/white" />
+            app:tint="@color/text_primary" />
 
         <EditText
             android:id="@+id/et_search"
@@ -37,8 +37,8 @@
             android:paddingStart="6dp"
             android:paddingEnd="6dp"
             android:singleLine="true"
-            android:textColor="@color/white"
-            android:textColorHint="@color/text_on_dark_muted"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_tertiary"
             android:textSize="15.5sp" />
 
         <ImageButton
@@ -49,7 +49,7 @@
             android:contentDescription="Clear search"
             android:src="@drawable/ic_close"
             android:visibility="gone"
-            app:tint="@color/white" />
+            app:tint="@color/text_primary" />
     </LinearLayout>
 
     <HorizontalScrollView

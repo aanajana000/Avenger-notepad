@@ -8,6 +8,7 @@ import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -120,13 +121,22 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
         int accent = NoteColorPalette.getAccentColor(ctx, n.getColorKey());
         h.card.setCardBackgroundColor(bg);
         if (isSelected) {
-            h.card.setStrokeWidth(5);
-            h.card.setStrokeColor(ContextCompat.getColor(ctx, R.color.brand_secondary));
+            h.card.setStrokeWidth(4);
+            h.card.setStrokeColor(ContextCompat.getColor(ctx, R.color.brand_primary));
         } else {
             h.card.setStrokeWidth(highContrast ? 3 : 1);
             h.card.setStrokeColor(highContrast ? accent : ContextCompat.getColor(ctx, R.color.divider_color));
         }
-        h.accentStrip.setBackgroundColor(isSelected ? ContextCompat.getColor(ctx, R.color.brand_secondary) : accent);
+
+        // Dynamic icon tile per note type
+        int iconRes = R.drawable.ic_note;
+        if (n.isLocked()) iconRes = R.drawable.ic_lock;
+        else if (n.getChecklistTotal() > 0 || n.isChecklist()) iconRes = R.drawable.ic_checklist;
+        else if (n.getAudioCount() > 0) iconRes = R.drawable.ic_mic;
+        else if ("journal".equalsIgnoreCase(n.getNoteType()) || "diary".equalsIgnoreCase(n.getNoteType())) iconRes = R.drawable.ic_calendar;
+        else if ("meeting".equalsIgnoreCase(n.getNoteType())) iconRes = R.drawable.ic_edit;
+        h.ivTypeIcon.setImageResource(iconRes);
+        h.ivTypeIcon.setColorFilter(isSelected ? ContextCompat.getColor(ctx, R.color.brand_primary) : accent);
 
         h.tvTitle.setText(highlight(ctx, n.getDisplayTitle(), highlightQuery));
 
@@ -186,6 +196,7 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
             listener.onNoteLongClick(n, v);
             return true;
         });
+        h.btnMore.setOnClickListener(v -> listener.onNoteLongClick(n, v));
     }
 
     private CharSequence highlight(Context ctx, String text, String query) {
@@ -212,14 +223,14 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
 
     static class VH extends RecyclerView.ViewHolder {
         final MaterialCardView card;
-        final View accentStrip, badgesRow;
+        final View badgesRow;
         final TextView tvTitle, tvPreview, tvFolder, tvCategory, tvChecklist, tvDate, tvWords;
-        final ImageView ivPin, ivFav, ivLock, ivVoice, ivAtt, ivRem;
+        final ImageView ivPin, ivFav, ivLock, ivVoice, ivAtt, ivRem, ivTypeIcon;
+        final ImageButton btnMore;
 
         VH(@NonNull View v) {
             super(v);
             card = v.findViewById(R.id.card_note);
-            accentStrip = v.findViewById(R.id.accent_strip);
             badgesRow = v.findViewById(R.id.badges_row);
             tvTitle = v.findViewById(R.id.tv_note_title);
             tvPreview = v.findViewById(R.id.tv_note_preview);
@@ -234,6 +245,8 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
             ivVoice = v.findViewById(R.id.iv_voice_badge);
             ivAtt = v.findViewById(R.id.iv_att_badge);
             ivRem = v.findViewById(R.id.iv_rem_badge);
+            ivTypeIcon = v.findViewById(R.id.iv_type_icon);
+            btnMore = v.findViewById(R.id.btn_note_more);
         }
     }
 }

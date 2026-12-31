@@ -40,6 +40,7 @@ public class SettingsManager {
     public static final String KEY_SHOW_STATS = "dash_show_stats";
     public static final String KEY_SHOW_QUICK_ACTIONS = "dash_show_quick_actions";
     public static final String KEY_SHOW_RECENT = "dash_show_recent";
+    public static final String KEY_ANIMATIONS_ENABLED = "animations_enabled";
 
     public static final String VIEW_LIST = "list";
     public static final String VIEW_GRID = "grid";
@@ -147,6 +148,9 @@ public class SettingsManager {
 
     public boolean isShowRecent() { return getBoolean(KEY_SHOW_RECENT, true); }
     public void setShowRecent(boolean v) { putBoolean(KEY_SHOW_RECENT, v); }
+
+    public boolean isAnimationsEnabled() { return getBoolean(KEY_ANIMATIONS_ENABLED, true); }
+    public void setAnimationsEnabled(boolean v) { putBoolean(KEY_ANIMATIONS_ENABLED, v); }
 
     public List<String> getSearchHistory() {
         List<String> list = new ArrayList<>();

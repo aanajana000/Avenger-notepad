@@ -114,18 +114,20 @@ public class SettingsActivity extends AppCompatActivity {
     private void buildSettings() {
         container.removeAllViews();
 
-        // 1. Personalization & Dashboard
-        addHeader("PERSONALIZATION & DASHBOARD");
+        // 1. Personalization & Motion
+        addHeader("PERSONALIZATION & MOTION");
         String display = settings.getUserDisplayName();
-        addRow(R.drawable.ic_edit, "Display Name (Greeting)", display.isEmpty() ? "Tap to personalize dashboard greeting" : display, v -> showNameDialog());
-        addSwitch(R.drawable.ic_note, "Show Greeting Banner", "Display personalized navy hero card on home", settings.isShowGreeting(), v -> settings.setShowGreeting(v));
-        addSwitch(R.drawable.ic_template, "Show Quick Actions Bar", "Show Note, To-Do, Templates, Calendar, Voice, Camera", settings.isShowQuickActions(), v -> settings.setShowQuickActions(v));
-        addSwitch(R.drawable.ic_grid, "Show Note Statistics Strip", "Display live counts on the home dashboard", settings.isShowStats(), v -> settings.setShowStats(v));
+        addRow(R.drawable.ic_edit, "Display Name", display.isEmpty() ? "Tap to personalize greeting" : display, v -> showNameDialog());
+        addSwitch(R.drawable.ic_play, "Smooth Animations", "Enable transitions, FAB & card motion (respects reduced-motion)", settings.isAnimationsEnabled(), v -> settings.setAnimationsEnabled(v));
 
         // 2. Appearance & Theme
         addHeader("APPEARANCE & THEME");
         addRow(R.drawable.ic_palette, "Theme Mode", labelForTheme(settings.getThemeMode()), v -> showThemeDialog());
         addRow(R.drawable.ic_palette, "Default Note Color", NoteColorPalette.find(settings.getDefaultNoteColor()).label, v -> showDefaultColorDialog());
+        addRow(R.drawable.ic_note, "App Icon Style", "Lavender Spiral Notepad (Adaptive Icon)", v -> new AlertDialog.Builder(this)
+                .setTitle("App Icon")
+                .setMessage("Avengers Notepad v2.1.0 uses the original Lavender Spiral Notepad adaptive icon designed for Cartoon.inc 🇮🇳.")
+                .setPositiveButton("OK", null).show());
         addRow(R.drawable.ic_format_size, "Editor Font Size", settings.getFontSizeSp() + " sp", v -> showFontSizeDialog());
         addRow(R.drawable.ic_grid, "Default Layout View", SettingsManager.VIEW_GRID.equals(settings.getViewMode()) ? "Grid View" : "List View", v -> {
             settings.setViewMode(SettingsManager.VIEW_GRID.equals(settings.getViewMode()) ? SettingsManager.VIEW_LIST : SettingsManager.VIEW_GRID);
@@ -233,8 +235,10 @@ public class SettingsActivity extends AppCompatActivity {
         addSwitch(R.drawable.ic_format_size, "Large Touch Targets", "Prefer roomier controls where supported", settings.isLargeTouchTargets(), v -> settings.setLargeTouchTargets(v));
 
         // 9. Official Websites (External Browser — NO WebView)
-        addHeader("ABOUT, PRIVACY & LEGAL (OPENS IN BROWSER)");
+        addHeader("ABOUT, UPDATES & LEGAL (OPENS IN BROWSER)");
         addRow(R.drawable.ic_globe, "About Avengers Notepad", getString(R.string.url_website_about), v -> openExternal(getString(R.string.url_website_about)));
+        addRow(R.drawable.ic_star, "What's New in 2.1.0", "View verified release highlights on the website", v -> openExternal(getString(R.string.url_website_about) + "#whats-new"));
+        addRow(R.drawable.ic_history, "Version History", "Complete verified release timeline", v -> openExternal(getString(R.string.url_website_about) + "#version-history"));
         addRow(R.drawable.ic_lock, "Privacy Policy", getString(R.string.url_website_privacy), v -> openExternal(getString(R.string.url_website_privacy)));
         addRow(R.drawable.ic_info, "Terms and Conditions", getString(R.string.url_website_terms), v -> openExternal(getString(R.string.url_website_terms)));
         addRow(R.drawable.ic_help, "Contact Support", getString(R.string.url_website_contact), v -> openExternal(getString(R.string.url_website_contact)));

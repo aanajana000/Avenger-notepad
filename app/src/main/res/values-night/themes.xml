@@ -14,11 +14,17 @@
         <item name="colorSurfaceVariant">@color/surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/text_secondary</item>
         <item name="colorOutline">@color/divider_color</item>
-        <item name="android:statusBarColor">@color/navy_900</item>
+        <item name="android:statusBarColor">@color/surface_bg</item>
         <item name="android:navigationBarColor">@color/surface_bg</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
         <item name="materialCardViewStyle">@style/Widget.AvengersNotepad.Card</item>
+    </style>
+
+    <style name="Theme.AvengersNotepad.Splash" parent="Theme.AvengersNotepad">
+        <item name="android:windowBackground">@color/surface_bg</item>
+        <item name="android:statusBarColor">@color/surface_bg</item>
+        <item name="android:navigationBarColor">@color/surface_bg</item>
     </style>
 
 </resources>

@@ -24,7 +24,7 @@ public class NoteColorPalette {
     }
 
     public static final PaletteItem[] ITEMS = new PaletteItem[]{
-            new PaletteItem("default", "Navy Crisp", R.color.note_default_bg, R.color.accent_default, "#2563EB"),
+            new PaletteItem("default", "Lavender Crisp", R.color.note_default_bg, R.color.accent_default, "#7C3AED"),
             new PaletteItem("sky", "Sky Blue", R.color.note_sky_bg, R.color.accent_sky, "#0284C7"),
             new PaletteItem("indigo", "Indigo", R.color.note_indigo_bg, R.color.accent_indigo, "#4F46E5"),
             new PaletteItem("teal", "Teal", R.color.note_teal_bg, R.color.accent_teal, "#0D9488"),

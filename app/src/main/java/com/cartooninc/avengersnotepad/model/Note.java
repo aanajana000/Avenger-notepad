@@ -14,7 +14,7 @@ public class Note {
     private Long categoryId;
     private String categoryName = "";
     private String colorKey = NoteColorPalette.DEFAULT_KEY;
-    private String accentColor = "#2563EB";
+    private String accentColor = "#7C3AED";
     private boolean pinned;
     private boolean favorite;
     private boolean archived;
@@ -76,7 +76,7 @@ public class Note {
     public String getColorKey() { return colorKey == null || colorKey.isEmpty() ? NoteColorPalette.DEFAULT_KEY : colorKey; }
     public void setColorKey(String colorKey) { this.colorKey = colorKey; }
 
-    public String getAccentColor() { return accentColor == null || accentColor.isEmpty() ? "#2563EB" : accentColor; }
+    public String getAccentColor() { return accentColor == null || accentColor.isEmpty() ? "#7C3AED" : accentColor; }
     public void setAccentColor(String accentColor) { this.accentColor = accentColor; }
 
     public boolean isPinned() { return pinned; }

@@ -1,4 +1,4 @@
-name: Android Release APK
+name: Android Release APK & AAB
 
 on:
   push:
@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release tag name (e.g. v2.0.0)'
+        description: 'Release tag name (e.g. v2.1.0)'
         required: false
-        default: 'v2.0.0'
+        default: 'v2.1.0'
 
 permissions:
   contents: write
@@ -34,7 +34,7 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Decode Existing Release Keystore from GitHub Secrets
+      - name: Decode Original Release Keystore from GitHub Secrets
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
@@ -48,14 +48,14 @@ jobs:
       - name: Run Unit Tests
         run: ./gradlew testDebugUnitTest --no-daemon
 
-      - name: Build Signed Release APK
+      - name: Build Signed Release APK and AAB
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleRelease bundleRelease --no-daemon
 
-      - name: Verify APK, Signature, Package ID & Version
+      - name: Verify APK & AAB Signature, Package ID & Version
         id: verify
         run: |
           if [ -n "${{ github.event.inputs.tag_name }}" ]; then
@@ -63,29 +63,30 @@ jobs:
           elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then
             TAG="${GITHUB_REF#refs/tags/}"
           else
-            TAG="v2.0.0"
+            TAG="v2.1.0"
           fi
           APK_PATH="app/build/outputs/apk/release/app-release.apk"
-          OUT_NAME="Avengers-Notepad-${TAG}-release.apk"
-          if [ ! -f "$APK_PATH" ]; then
-            echo "::error::Release APK not found at $APK_PATH"
-            exit 1
-          fi
+          AAB_PATH="app/build/outputs/bundle/release/app-release.aab"
+          OUT_APK="Avengers-Notepad-${TAG}-release.apk"
+          OUT_AAB="Avengers-Notepad-${TAG}-release.aab"
 
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK_PATH"
           "$BUILD_TOOLS/aapt2" dump badging "$APK_PATH" | head -n 20
+          jarsigner -verify -verbose -certs "$AAB_PATH" | tail -n 10
 
           mkdir -p src
-          cp "$APK_PATH" "src/${OUT_NAME}"
-          SIZE=$(du -h "src/${OUT_NAME}" | cut -f1)
-          SHA=$(sha256sum "src/${OUT_NAME}" | cut -d' ' -f1)
+          cp "$APK_PATH" "src/${OUT_APK}"
+          cp "$AAB_PATH" "src/${OUT_AAB}"
+          SIZE=$(du -h "src/${OUT_APK}" | cut -f1)
+          SHA=$(sha256sum "src/${OUT_APK}" | cut -d' ' -f1)
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "apk_name=$OUT_NAME" >> "$GITHUB_OUTPUT"
+          echo "apk_name=$OUT_APK" >> "$GITHUB_OUTPUT"
+          echo "aab_name=$OUT_AAB" >> "$GITHUB_OUTPUT"
           echo "size=$SIZE" >> "$GITHUB_OUTPUT"
           echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
 
-      - name: Create or Update GitHub Release & Upload Asset
+      - name: Create or Update GitHub Release & Upload Assets
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.verify.outputs.tag }}
@@ -95,16 +96,16 @@ jobs:
             **Developed by Cartoon.inc 🇮🇳**
 
             - **Package ID:** `com.cartooninc.avengersnotepad`
-            - **APK Asset:** `${{ steps.verify.outputs.apk_name }}`
-            - **APK Size:** ${{ steps.verify.outputs.size }}
-            - **SHA-256:** `${{ steps.verify.outputs.sha256 }}`
-            - **Signed:** Verified with `apksigner` (APK Signature Scheme v2 & v3, original signing key preserved)
-            - **Offline-first:** Zero `INTERNET` permission required
+            - **APK Asset:** `${{ steps.verify.outputs.apk_name }}` (${{ steps.verify.outputs.size }})
+            - **AAB Asset:** `${{ steps.verify.outputs.aab_name }}`
+            - **APK SHA-256:** `${{ steps.verify.outputs.sha256 }}`
+            - **Signed:** Verified with `apksigner` (V2/V3) & `jarsigner` (AAB) using original signing identity
             - **Website:** https://aanajana000.github.io/Avenger-notepad/
 
             See `src/INSTALL-APK.txt` for installation instructions.
           files: |
             src/${{ steps.verify.outputs.apk_name }}
+            src/${{ steps.verify.outputs.aab_name }}
             src/INSTALL-APK.txt
           draft: false
           prerelease: false

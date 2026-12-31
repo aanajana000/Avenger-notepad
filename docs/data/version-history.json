@@ -1,0 +1,133 @@
+{
+  "app": "Avengers Notepad",
+  "developer": "Cartoon.inc 🇮🇳",
+  "packageId": "com.cartooninc.avengersnotepad",
+  "repository": "https://github.com/aanajana000/Avenger-notepad",
+  "lastUpdated": "2026-12-31",
+  "releases": [
+    {
+      "version": "2.1.0",
+      "versionCode": 3,
+      "releaseDate": "2026-12-31",
+      "status": "released",
+      "summary": "Complete Lavender/Purple visual redesign with selective Liquid Glass surfaces, clean focused Home Dashboard, single Plus (+) FAB 5-item menu, reduced-motion-aware animations, 2-column lavender folders grid, and dynamic Version History + What's New website.",
+      "newFeatures": [
+        "Single prominent Plus (+) Liquid Glass FAB opening the 5-item action menu: New Note, Quick Note, Checklist, Voice Note, and Import File.",
+        "Real SAF Import File handler supporting JSON backup restore, TXT/Markdown note import, and binary file attachment import.",
+        "Smooth Animations preference in Settings respecting Android system reduced-motion accessibility.",
+        "Dynamic About & Version History website backed by central data/version-history.json with automatic & manual What's New popup."
+      ],
+      "uiImprovements": [
+        "Full Lavender / Off-White / White / Rich Purple redesign across every screen, toolbar, card, menu, and splash (zero navy blue remaining).",
+        "Deep Plum / Dark Lavender dark mode theme.",
+        "Original lavender spiral notepad + pencil adaptive icon and splash emblem.",
+        "Clean uncluttered Home Dashboard with rounded icon filter tiles (All, Recent, Lists, Pinned, Favorites, Journal, Locked) and My Notes (N) header.",
+        "2-column rounded lavender Folders grid.",
+        "What's New and Version History shortcuts added in Settings (external browser intents, no WebView)."
+      ],
+      "liquidGlass": [
+        "Selective Liquid Glass translucent surfaces with fine borders and subtle top reflections on the floating editor formatting toolbar, search pill, 5-item FAB menu, FAB rim, website navbar, and What's New popup.",
+        "Lightweight drawable fallback on Android without heavy GPU blur overhead."
+      ],
+      "performanceImprovements": [
+        "Zero INTERNET permission, R8 minification enabled, lightweight XML vector assets and animations that disable cleanly when reduced-motion is enabled."
+      ],
+      "securityImprovements": [
+        "Preserved original signing certificate (SHA-256: 644ea1693673f2b6d96d1317c31d100532a475e981d624b93afed735c684a29b).",
+        "Honest distinction between App Lock (salted PBKDF2 PIN hash + BiometricPrompt) and locked note content encryption (AES-256-GCM via Android Keystore)."
+      ],
+      "bugFixes": [
+        "Replaced remaining hardcoded navy/blue color literals in Java/XML defaults with lavender/purple equivalents."
+      ],
+      "otherChanges": [
+        "12 / 12 JVM unit tests passed; signed APK & AAB verified.",
+        "Updated GitHub Actions CI workflow to build and verify both APK and AAB."
+      ],
+      "compatibility": "Android 7.0 (API 24) to Android 15 (API 35). Installs as an in-place update over v1.0.0 and v2.0.0 preserving existing notes and database records.",
+      "releaseUrl": "https://github.com/aanajana000/Avenger-notepad/releases/tag/v2.1.0",
+      "apkName": "Avengers-Notepad-v2.1.0-release.apk",
+      "apkSize": "2.71 MB (2,836,723 bytes)",
+      "apkUrl": "https://raw.githubusercontent.com/aanajana000/Avenger-notepad/main/src/Avengers-Notepad-v2.1.0-release.apk"
+    },
+    {
+      "version": "2.0.0",
+      "versionCode": 2,
+      "releaseDate": "2026-12-31",
+      "status": "released",
+      "summary": "Major feature upgrade introducing productivity templates, calendar notes, camera capture, bulk actions, auto-lock timeout, SQLite backup & integrity check, and official GitHub Pages documentation.",
+      "newFeatures": [
+        "TemplatesActivity with 8 built-in templates (Daily Journal, Personal Diary, Daily Planner, Meeting Notes, Study Notes, Shopping List, Weekly Goals, Quick Idea Card) plus custom template CRUD.",
+        "CalendarNotesActivity for browsing and creating date-linked entries with CalendarView.",
+        "Camera photo capture via TakePicture and FileProvider.",
+        "Duplicate Note and Recently Opened tracking.",
+        "Bulk multi-select mode (pin, favorite, move, color, archive, trash, selective TXT export).",
+        "Date range, Pinned Only, and Favorites Only search filters.",
+        "Configurable auto-lock timeout using ActivityLifecycleCallbacks.",
+        "Full SQLite .db backup, PRAGMA integrity_check, and duplicate-safe JSON restore.",
+        "Official GitHub Pages website (Home, About, Privacy Policy, Terms & Conditions, Contact)."
+      ],
+      "uiImprovements": [
+        "Upgraded Settings with personalization, backup/integrity tools, and external browser documentation links (no WebView).",
+        "Updated navigation drawer with Calendar Notes, Templates, Recently Opened, and Journal."
+      ],
+      "liquidGlass": [],
+      "performanceImprovements": [
+        "Added SQLite indexes for note_type, note_date, and last_opened_at.",
+        "Safe non-destructive database migration from v1 to v2."
+      ],
+      "securityImprovements": [
+        "Preserved original signing certificate (SHA-256: 644ea1693673f2b6d96d1317c31d100532a475e981d624b93afed735c684a29b).",
+        "Added configurable auto-lock timeout when returning from background."
+      ],
+      "bugFixes": [],
+      "otherChanges": [
+        "12 / 12 JVM unit tests passed; R8 minified signed release build."
+      ],
+      "compatibility": "Android 7.0 (API 24) to Android 15 (API 35). In-place upgrade over v1.0.0.",
+      "releaseUrl": "https://github.com/aanajana000/Avenger-notepad/releases/tag/v2.0.0",
+      "apkName": "Avengers-Notepad-v2.0.0-release.apk",
+      "apkSize": "2.70 MB (2,828,998 bytes)",
+      "apkUrl": "https://raw.githubusercontent.com/aanajana000/Avenger-notepad/main/src/Avengers-Notepad-v2.0.0-release.apk"
+    },
+    {
+      "version": "1.0.0",
+      "versionCode": 1,
+      "releaseDate": "2026-12-31",
+      "status": "released",
+      "summary": "Initial production release of Avengers Notepad — an offline-first native Java Android notepad by Cartoon.inc 🇮🇳.",
+      "newFeatures": [
+        "10-table SQLiteOpenHelper database (notes, folders, categories, tags, note_tags, attachments, reminders, checklist_items, note_history, user_settings).",
+        "Rich-text editor with bold, italic, underline, strikethrough, text & highlight colors, headings, alignment, lists, checklists, quotes, hyperlinks, code, undo/redo, live word/char count, autosave, and revision history.",
+        "Folders (with safe deletion preserving notes), 8 default + custom categories, tags, pinning, favorites, archive, and Trash.",
+        "Dedicated To-Do, Reminders (AlarmManager + BootReceiver), Voice Notes (AAC/M4A with speed control), and SAF attachments.",
+        "Salted PBKDF2-HMAC-SHA256 PIN lock, BiometricPrompt, optional FLAG_SECURE, and AES-256-GCM encryption via Android Keystore for locked note content.",
+        "TXT, Markdown, PDF, and validated JSON backup/restore."
+      ],
+      "uiImprovements": [
+        "Original vector emblem and 67 Material-style vector icons.",
+        "Light, Dark, and System theme support."
+      ],
+      "liquidGlass": [],
+      "performanceImprovements": [
+        "Offline-first with zero INTERNET permission and R8 minification."
+      ],
+      "securityImprovements": [
+        "PBKDF2WithHmacSHA256 salted PIN hashing and Android Keystore AES-256-GCM encryption for locked notes."
+      ],
+      "bugFixes": [],
+      "otherChanges": [
+        "11 / 11 JVM unit tests passed."
+      ],
+      "compatibility": "Android 7.0 (API 24) to Android 15 (API 35).",
+      "releaseUrl": "https://github.com/aanajana000/Avenger-notepad/releases/tag/v1.0.0",
+      "apkName": "Avengers-Notepad-release.apk",
+      "apkSize": "2.67 MB (2,800,267 bytes)",
+      "apkUrl": "https://raw.githubusercontent.com/aanajana000/Avenger-notepad/main/src/Avengers-Notepad-release.apk"
+    }
+  ],
+  "plannedFeatures": [
+    "Custom app icon switcher variants",
+    "Encrypted export bundle option (password-protected backup)",
+    "On-device UI instrumentation testing across Android API levels"
+  ]
+}
