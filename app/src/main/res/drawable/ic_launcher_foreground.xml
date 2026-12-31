@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Hexagonal geometric notebook badge (original artwork) -->
+    <path
+        android:fillColor="#2563EB"
+        android:pathData="M54,23 L78,36 L78,70 L54,85 L30,70 L30,36 Z" />
+    <path
+        android:fillColor="#0D1B2A"
+        android:pathData="M54,28 L73,39 L73,67 L54,79 L35,67 L35,39 Z" />
+    <!-- Crisp stylized notepad page with corner fold -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M43,39 L59,39 L65,45 L65,67 C65,68.66 63.66,70 62,70 L43,70 C41.34,70 40,68.66 40,67 L40,42 C40,40.34 41.34,39 43,39 Z" />
+    <path
+        android:fillColor="#93C5FD"
+        android:pathData="M59,39 L59,45 L65,45 Z" />
+    <!-- Stylized ruled lines -->
+    <path
+        android:fillColor="#2563EB"
+        android:pathData="M44,49 L59,49 L59,51.5 L44,51.5 Z M44,55 L60,55 L60,57.5 L44,57.5 Z M44,61 L55,61 L55,63.5 L44,63.5 Z" />
+    <!-- Original spark accent -->
+    <path
+        android:fillColor="#60A5FA"
+        android:pathData="M54,16 L56,21 L61,23 L56,25 L54,30 L52,25 L47,23 L52,21 Z" />
+</vector>

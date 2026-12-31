@@ -1,0 +1,47 @@
+====================================================================
+AVENGERS NOTEPAD — INSTALLATION GUIDE
+Developed by Cartoon.inc 🇮🇳
+====================================================================
+
+FILE:        Avengers-Notepad-release.apk
+PACKAGE ID:  com.cartooninc.avengersnotepad
+VERSION:     1.0.0 (versionCode 1)
+SIZE:        2.7 MB (2,800,267 bytes)
+MIN ANDROID: Android 7.0 (API 24)
+TARGET SDK:  Android 15 (API 35)
+SIGNED:      YES — Verified with apksigner (APK Signature Scheme v2 & v3)
+SIGNER DN:   CN=Avengers Notepad, OU=Mobile, O=Cartoon.inc, L=India, ST=IN, C=IN
+CERT SHA256: 644ea1693673f2b6d96d1317c31d100532a475e981d624b93afed735c684a29b
+APK SHA256:  eb589b065a357547431c692cb28e3e5ac95263f8461f4c35e76ddd47b26df7be
+NETWORK:     Offline-first (no INTERNET permission required)
+
+--------------------------------------------------------------------
+HOW TO INSTALL ON ANDROID
+--------------------------------------------------------------------
+1. Download "Avengers-Notepad-release.apk" to your Android device.
+2. Open the downloaded file from your Files app or Notifications.
+3. If prompted, allow "Install unknown apps" for your browser or
+   Files app in Android Settings.
+4. Tap "Install" and wait for installation to finish.
+5. Open "Avengers Notepad" from your app drawer.
+
+Or install via ADB from a computer:
+  adb install -r src/Avengers-Notepad-release.apk
+
+--------------------------------------------------------------------
+VERIFYING APK INTEGRITY (OPTIONAL)
+--------------------------------------------------------------------
+Check SHA-256:
+  sha256sum Avengers-Notepad-release.apk
+
+Verify signature:
+  apksigner verify --verbose --print-certs Avengers-Notepad-release.apk
+
+--------------------------------------------------------------------
+UPDATES & SIGNING IDENTITY NOTE
+--------------------------------------------------------------------
+Keep the release signing keystore backed up safely and configured in
+GitHub Actions Secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS,
+KEY_PASSWORD) so future updates can install smoothly over v1.0.0.
+Never commit keystores or passwords to Git.
+====================================================================

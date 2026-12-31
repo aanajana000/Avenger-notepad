@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand Identity: Premium Dark Navy, Crisp White, Blue Accents -->
+    <color name="navy_950">#070F1A</color>
+    <color name="navy_900">#0D1B2A</color>
+    <color name="navy_800">#15263B</color>
+    <color name="navy_700">#1B324D</color>
+    <color name="navy_600">#274566</color>
+
+    <color name="blue_700">#1D4ED8</color>
+    <color name="blue_600">#2563EB</color>
+    <color name="blue_500">#3B82F6</color>
+    <color name="blue_400">#60A5FA</color>
+    <color name="blue_100">#DBEAFE</color>
+    <color name="blue_50">#EFF6FF</color>
+
+    <!-- Light Theme Surfaces -->
+    <color name="brand_primary">#0D1B2A</color>
+    <color name="brand_on_primary">#FFFFFF</color>
+    <color name="brand_secondary">#2563EB</color>
+    <color name="brand_on_secondary">#FFFFFF</color>
+    <color name="brand_primary_container">#DBEAFE</color>
+    <color name="brand_on_primary_container">#0D1B2A</color>
+
+    <color name="surface_bg">#F3F6FA</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="surface_elevated">#FFFFFF</color>
+    <color name="surface_variant">#E8EEF5</color>
+    <color name="surface_toolbar">#0D1B2A</color>
+    <color name="surface_toolbar_text">#FFFFFF</color>
+    <color name="divider_color">#DDE4EE</color>
+
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="text_tertiary">#64748B</color>
+    <color name="text_on_dark">#FFFFFF</color>
+    <color name="text_on_dark_muted">#CBD5E1</color>
+
+    <!-- Status Colors -->
+    <color name="status_success">#16A34A</color>
+    <color name="status_warning">#D97706</color>
+    <color name="status_danger">#DC2626</color>
+    <color name="status_info">#2563EB</color>
+    <color name="status_gold">#F59E0B</color>
+
+    <!-- Note Card Palette (Light Mode) -->
+    <color name="note_default_bg">#FFFFFF</color>
+    <color name="note_sky_bg">#EFF6FF</color>
+    <color name="note_indigo_bg">#EEF2FF</color>
+    <color name="note_mint_bg">#ECFDF5</color>
+    <color name="note_amber_bg">#FFFBEB</color>
+    <color name="note_rose_bg">#FFF1F2</color>
+    <color name="note_violet_bg">#F5F3FF</color>
+    <color name="note_slate_bg">#F1F5F9</color>
+    <color name="note_teal_bg">#F0FDFA</color>
+    <color name="note_sand_bg">#FDF8F0</color>
+
+    <!-- Note Accents -->
+    <color name="accent_default">#2563EB</color>
+    <color name="accent_sky">#0284C7</color>
+    <color name="accent_indigo">#4F46E5</color>
+    <color name="accent_mint">#059669</color>
+    <color name="accent_amber">#D97706</color>
+    <color name="accent_rose">#E11D48</color>
+    <color name="accent_violet">#7C3AED</color>
+    <color name="accent_slate">#475569</color>
+    <color name="accent_teal">#0D9488</color>
+    <color name="accent_sand">#B45309</color>
+
+    <color name="search_highlight">#FDE047</color>
+    <color name="search_highlight_text">#0F172A</color>
+    <color name="chip_checked_bg">#DBEAFE</color>
+    <color name="chip_unchecked_bg">#E8EEF5</color>
+    <color name="ripple_light">#202563EB</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+</resources>

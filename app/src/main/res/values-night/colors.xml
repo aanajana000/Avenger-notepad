@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark Theme Surfaces -->
+    <color name="brand_primary">#3B82F6</color>
+    <color name="brand_on_primary">#FFFFFF</color>
+    <color name="brand_secondary">#60A5FA</color>
+    <color name="brand_on_secondary">#070F1A</color>
+    <color name="brand_primary_container">#1E3A5F</color>
+    <color name="brand_on_primary_container">#DBEAFE</color>
+
+    <color name="surface_bg">#0A1220</color>
+    <color name="surface_card">#132033</color>
+    <color name="surface_elevated">#1A2B44</color>
+    <color name="surface_variant">#1F324D</color>
+    <color name="surface_toolbar">#0D1B2A</color>
+    <color name="surface_toolbar_text">#FFFFFF</color>
+    <color name="divider_color">#243854</color>
+
+    <color name="text_primary">#F1F5F9</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="text_tertiary">#64748B</color>
+
+    <!-- Note Card Palette (Dark Mode) -->
+    <color name="note_default_bg">#132033</color>
+    <color name="note_sky_bg">#0F2540</color>
+    <color name="note_indigo_bg">#1B2145</color>
+    <color name="note_mint_bg">#0D2B24</color>
+    <color name="note_amber_bg">#2E2310</color>
+    <color name="note_rose_bg">#331722</color>
+    <color name="note_violet_bg">#241A3D</color>
+    <color name="note_slate_bg">#1A2433</color>
+    <color name="note_teal_bg">#0D292B</color>
+    <color name="note_sand_bg">#2A2117</color>
+
+    <color name="search_highlight">#CA8A04</color>
+    <color name="search_highlight_text">#FFFFFF</color>
+    <color name="chip_checked_bg">#1E3A5F</color>
+    <color name="chip_unchecked_bg">#1A2B44</color>
+</resources>
